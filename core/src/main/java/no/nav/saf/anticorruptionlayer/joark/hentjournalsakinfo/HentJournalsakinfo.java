@@ -1,61 +1,69 @@
 package no.nav.saf.anticorruptionlayer.joark.hentjournalsakinfo;
 
+import lombok.extern.slf4j.Slf4j;
 import no.nav.saf.anticorruptionlayer.joark.hentjournalsakinfo.rjoark900.FinnJournalposterRequestTo;
 import no.nav.saf.anticorruptionlayer.joark.hentjournalsakinfo.rjoark900.FinnJournalposterResponseTo;
-import no.nav.saf.config.ServiceuserAlias;
-import org.slf4j.MDC;
+import no.nav.saf.config.SafProperties;
+import no.nav.saf.exceptions.SafFunctionalException;
+import no.nav.saf.exceptions.SafTechnicalException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
+import tools.jackson.databind.json.JsonMapper;
 
-import static no.nav.saf.headers.NavHeaders.NAV_CALLID;
-import static no.nav.saf.util.MDCConstants.CALL_ID;
+import java.io.IOException;
+
+import static java.lang.String.format;
+import static no.nav.saf.integration.token.NaisTexasAndCallIdRequestInterceptor.TARGET_SCOPE;
 
 
+@Slf4j
 @Service
 @Validated
 public class HentJournalsakinfo {
 
-	private final RestTemplate restTemplate;
-	private final String hentjournalsakinfoUrl;
+	private final RestClient texasAuthorizedRestClient;
+	private final SafProperties.Endpoints endpoints;
+	private final JsonMapper jsonMapper;
 
 	@Autowired
-	public HentJournalsakinfo(@Value("${hentjournalsakinfo.url}") final String hentjournalsakinfoUrl,
-							  final RestTemplateBuilder restTemplateBuilder,
-							  final ClientHttpRequestFactory hentJournalsakInfoClientHttpRequestFactory,
-							  final ServiceuserAlias serviceuserAlias) {
-		restTemplate = restTemplateBuilder
-				.requestFactory(() -> hentJournalsakInfoClientHttpRequestFactory)
-				.rootUri(hentjournalsakinfoUrl)
-				.basicAuthentication(serviceuserAlias.getUsername(), serviceuserAlias.getPassword())
+	public HentJournalsakinfo(final SafProperties safProperties,
+							  JsonMapper jsonMapper,
+							  final RestClient texasAuthorizedRestClient) {
+		this.endpoints = safProperties.getEndpoints();
+		this.jsonMapper = jsonMapper;
+		this.texasAuthorizedRestClient = texasAuthorizedRestClient.mutate()
+				.baseUrl(endpoints.getDokarkiv().getUrl())
 				.build();
-		this.hentjournalsakinfoUrl = hentjournalsakinfoUrl;
+
 	}
 
 	public FinnJournalposterResponseTo finnJournalposter(FinnJournalposterRequestTo request) {
-		ResponseEntity<FinnJournalposterResponseTo> response = callFinnJournalposter(request);
-		return response.getBody();
-	}
-
-	private ResponseEntity<FinnJournalposterResponseTo> callFinnJournalposter(FinnJournalposterRequestTo requestTo) {
-		String uri = hentjournalsakinfoUrl + "/finnjournalposter";
-		HttpEntity<FinnJournalposterRequestTo> requestEntity = new HttpEntity<>(requestTo, createNavHeaders());
-		return restTemplate.exchange(uri, HttpMethod.POST, requestEntity, FinnJournalposterResponseTo.class);
-	}
-
-	private HttpHeaders createNavHeaders() {
-		HttpHeaders headers = new HttpHeaders();
-		if (MDC.get(CALL_ID) != null) {
-			headers.set(NAV_CALLID, MDC.get(CALL_ID));
+		try {
+			return texasAuthorizedRestClient.post()
+					.uri("/hentjournalsakinfo/finnjournalposter")
+					.attribute(TARGET_SCOPE, endpoints.getDokarkiv().getScope())
+					.body(request)
+					.retrieve()
+					.onStatus(HttpStatusCode::isError, (_, response) -> handleError(response))
+					.body(FinnJournalposterResponseTo.class);
+		} catch (Exception e) {
+			log.error("Kall mot finnJournalposter feilet teknisk med feilmelding={}", e.getMessage(), e);
+			throw e;
 		}
-		return headers;
+	}
+
+	private void handleError(ClientHttpResponse response) throws IOException {
+		ProblemDetail problemDetail = jsonMapper.readValue(response.getBody(), ProblemDetail.class);
+		if (response.getStatusCode().is4xxClientError()) {
+			throw new SafFunctionalException(format("finnJournalposter feilet funksjonelt med statusKode=%s. Feilmelding=%s",
+					response.getStatusCode(), problemDetail.getDetail()));
+		}
+		throw new SafTechnicalException(format("finnJournalposter feilet teknisk med statusKode=%s. Feilmelding=%s",
+				problemDetail.getStatus(), problemDetail.getDetail()));
 	}
 }

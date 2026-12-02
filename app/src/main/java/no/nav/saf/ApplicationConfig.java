@@ -3,7 +3,6 @@ package no.nav.saf;
 import no.nav.saf.azure.AzureProperties;
 import no.nav.saf.config.NaisProperties;
 import no.nav.saf.config.SafProperties;
-import no.nav.saf.config.ServiceuserAlias;
 import no.nav.saf.config.WebProxyProperties;
 import no.nav.saf.integration.token.NaisTexasAndCallIdRequestInterceptor;
 import no.nav.saf.integration.token.NaisTexasConsumer;
@@ -29,7 +28,6 @@ import static org.apache.hc.core5.util.Timeout.ofSeconds;
 @EnableAutoConfiguration(exclude = UserDetailsServiceAutoConfiguration.class)
 @EnableConfigurationProperties(value = {
 		SafProperties.class,
-		ServiceuserAlias.class,
 		AzureProperties.class,
 		NaisProperties.class,
 		WebProxyProperties.class

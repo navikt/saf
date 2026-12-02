@@ -6,11 +6,8 @@ import no.nav.saf.endpoints.graphql.GraphQLRequest;
 import no.nav.saf.endpoints.graphql.GraphQLResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.RequestEntity;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
-import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Map;
 
@@ -52,27 +49,33 @@ class DokumentoversiktOgJournalpostIT extends AbstractItest {
 				.isEqualTo(journalpostFraJournalpostSpoerring.getDokumenter().getFirst().getDokumentInfoId());
 
 		assertThat(journalpostFraDokumentoversikt.getDokumenter().getFirst().getDokumentvarianter().getFirst().isSaksbehandlerHarTilgang())
-			.isEqualTo(journalpostFraJournalpostSpoerring.getDokumenter().getFirst().getDokumentvarianter().getFirst().isSaksbehandlerHarTilgang());
+				.isEqualTo(journalpostFraJournalpostSpoerring.getDokumenter().getFirst().getDokumentvarianter().getFirst().isSaksbehandlerHarTilgang());
 
 		assertThat(journalpostFraDokumentoversikt.getDokumenter().getFirst().getDokumentvarianter().getFirst().isSaksbehandlerHarTilgang()).isTrue();
 	}
 
-	private ResponseEntity<GraphQLResponse> callDokumentOversikBrukerWithAktoerId() throws URISyntaxException {
+	private EntityExchangeResult<GraphQLResponse> callDokumentOversikBrukerWithAktoerId() throws URISyntaxException {
 		GraphQLRequest request = new GraphQLRequest(stringFromClasspath("dokumentoversiktBruker/dokumentoversiktbruker_aktoerid_inkl_feilregistrert.query"), null, null);
-		RequestEntity<GraphQLRequest> requestEntity = new RequestEntity<>(request, createHeaders(), HttpMethod.POST, new URI("/graphql"));
-		return restTemplate.exchange(requestEntity, GraphQLResponse.class);
+		return restTestClient.post().uri("/graphql")
+				.headers(headers -> headers.addAll(createHeaders()))
+				.body(request)
+				.exchange()
+				.returnResult(GraphQLResponse.class);
 	}
 
 	@SuppressWarnings("unchecked")
-	private Dokumentoversikt getDokumentoversikt(ResponseEntity<GraphQLResponse> responseEntity) {
-		Map<String, Object> responseEntityData = (Map<String, Object>) responseEntity.getBody().getData().get("dokumentoversiktBruker");
+	private Dokumentoversikt getDokumentoversikt(EntityExchangeResult<GraphQLResponse> responseEntity) {
+		Map<String, Object> responseEntityData = (Map<String, Object>) responseEntity.getResponseBody().getData().get("dokumentoversiktBruker");
 		return jsonMapper.convertValue(responseEntityData, Dokumentoversikt.class);
 	}
 
 	private GraphQLResponse journalpostQuery() throws URISyntaxException {
 		GraphQLRequest request = new GraphQLRequest(stringFromClasspath("journalpost/journalpost_429837417.query"), null, null);
-		RequestEntity<GraphQLRequest> requestEntity = new RequestEntity<>(request, createHeaders(), HttpMethod.POST, new URI("/graphql"));
-		return restTemplate.exchange(requestEntity, GraphQLResponse.class).getBody();
+		return restTestClient.post().uri("/graphql")
+				.headers(headers -> headers.addAll(createHeaders()))
+				.body(request)
+				.exchange()
+				.returnResult(GraphQLResponse.class).getResponseBody();
 	}
 
 	private Journalpost parseJournalpost(GraphQLResponse graphQLResponse) {

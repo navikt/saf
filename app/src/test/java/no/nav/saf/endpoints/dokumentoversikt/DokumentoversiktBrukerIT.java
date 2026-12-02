@@ -10,12 +10,9 @@ import no.nav.saf.endpoints.graphql.GraphQLResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.RequestEntity;
-import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
-import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.HashMap;
 import java.util.List;
@@ -62,9 +59,9 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubFinnjournalposter();
 		stubPensjonSakSammendrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertEquals("429837329", dokumentoversikt.getJournalposter().get(1).getJournalpostId());
 		assertEquals("429812815", dokumentoversikt.getJournalposter().get(2).getJournalpostId());
@@ -73,7 +70,7 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		assertEquals(KANAL_REFERANSE_ID, dokumentoversikt.getJournalposter().get(2).getEksternReferanseId());
 		assertSaksbehandlerHarTilgang(dokumentoversikt);
 		verify(postRequestedFor(urlEqualTo("/pdl")).withRequestBody(matchingJsonPath("$.variables.ident", equalTo(AKTOER_ID))));
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[\"21998969\"],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
 		verify(getRequestedFor(urlEqualTo(PENSJON_API_SAK_SAMMENDRAG_URL)).withHeader("fnr", new EqualToPattern(FNR)));
 	}
@@ -88,9 +85,9 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter-happy-mangevedlegg.json");
 		stubPensjonSakSammendrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals("429837417", dokumentoversikt.getJournalposter().getFirst().getJournalpostId());
 		assertEquals("441828515", dokumentoversikt.getJournalposter().getFirst().getDokumenter().get(0).getDokumentInfoId());
 		assertEquals("441828513", dokumentoversikt.getJournalposter().getFirst().getDokumenter().get(1).getDokumentInfoId());
@@ -103,7 +100,7 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		assertEquals(KANAL_REFERANSE_ID, dokumentoversikt.getJournalposter().get(2).getEksternReferanseId());
 		assertSaksbehandlerHarTilgang(dokumentoversikt);
 		verify(postRequestedFor(urlEqualTo("/pdl")).withRequestBody(matchingJsonPath("$.variables.ident", equalTo(AKTOER_ID))));
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[\"21998969\"],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
 		verify(getRequestedFor(urlEqualTo(PENSJON_API_SAK_SAMMENDRAG_URL)).withHeader("fnr", new EqualToPattern(FNR)));
 	}
@@ -116,9 +113,9 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubFinnjournalposter();
 		stubPensjonSakSammendrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerIdInkluderSensitivtPselv();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerIdInkluderSensitivtPselv();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertEquals(true, dokumentoversikt.getJournalposter().getFirst().getDokumenter().getFirst().isSensitivtPselv());
 		assertEquals("429837329", dokumentoversikt.getJournalposter().get(1).getJournalpostId());
@@ -127,7 +124,7 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		assertFalse(dokumentoversikt.getJournalposter().get(2).getDokumenter().getFirst().isSensitivtPselv());
 		assertSaksbehandlerHarTilgang(dokumentoversikt);
 		verify(postRequestedFor(urlEqualTo("/pdl")).withRequestBody(matchingJsonPath("$.variables.ident", equalTo(AKTOER_ID))));
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[\"21998969\"],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
 		verify(getRequestedFor(urlEqualTo(PENSJON_API_SAK_SAMMENDRAG_URL)).withHeader("fnr", new EqualToPattern(FNR)));
 	}
@@ -140,10 +137,10 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubFinnjournalposter();
 		stubPensjonSakSammendrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithFnr();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithFnr();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertEquals("429837329", dokumentoversikt.getJournalposter().get(1).getJournalpostId());
 		assertEquals("429812815", dokumentoversikt.getJournalposter().get(2).getJournalpostId());
@@ -152,7 +149,7 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		assertEquals(KANAL_REFERANSE_ID, dokumentoversikt.getJournalposter().get(2).getEksternReferanseId());
 		assertSaksbehandlerHarTilgang(dokumentoversikt);
 		verify(postRequestedFor(urlEqualTo("/pdl")).withRequestBody(matchingJsonPath("$.variables.ident", equalTo(FNR))));
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[\"21998969\"],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
 		verify(getRequestedFor(urlEqualTo(PENSJON_API_SAK_SAMMENDRAG_URL)).withHeader("fnr", new EqualToPattern(FNR)));
 	}
@@ -165,10 +162,10 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubFinnjournalposter();
 		stubPensjonSakSammendrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithFnr(createHeadersNavUserId());
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithFnr(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertEquals("429837329", dokumentoversikt.getJournalposter().get(1).getJournalpostId());
 		assertEquals("429812815", dokumentoversikt.getJournalposter().get(2).getJournalpostId());
@@ -177,9 +174,9 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 
 	@Test
 	void shouldReturnForbiddenForDokumentoversiktBrukerWhenSystemAndNavUserIdHeaderWithoutRole() throws URISyntaxException {
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithFnr(createHeadersNavUserIdWithoutRoles());
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithFnr(createHeadersNavUserIdWithoutRoles());
 
-		assertEquals(HttpStatus.FORBIDDEN, responseEntity.getStatusCode());
+		assertEquals(HttpStatus.FORBIDDEN, responseEntity.getStatus());
 	}
 
 	@Test
@@ -189,14 +186,14 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubSakOrgnr();
 		stubFinnjournalposter("finnjournalposter_single_temaForNullskjerming-happy.json");
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithOrgnr();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithOrgnr();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertEquals(KANAL_REFERANSE_ID, dokumentoversikt.getJournalposter().get(0).getEksternReferanseId());
 		assertSaksbehandlerHarTilgang(dokumentoversikt);
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter")).withRequestBody(matchingJsonPath("$.gsakSakIds", containing("135695442"))));
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL)).withRequestBody(matchingJsonPath("$.gsakSakIds", containing("135695442"))));
 		verify(0, getRequestedFor(urlEqualTo(PENSJON_API_SAK_SAMMENDRAG_URL)));
 	}
 
@@ -206,12 +203,12 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubNavHrOrganisasjonJa(ORG_NR);
 		stubMsGraphMemberOfNoGroupsDefaultSaksbehandler();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithOrgnr();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithOrgnr();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		List<GraphQLResponse.Error> errors = responseEntity.getBody().getErrors();
+		List<GraphQLResponse.Error> errors = responseEntity.getResponseBody().getErrors();
 		assertThat(errors.get(0).getExtensions().getCode()).isEqualTo(FORBIDDEN.getText());
 		assertThat(errors.get(0).getExtensions().getReasonCode()).isEqualTo(ORGNR_NAV_STAT.code);
 	}
@@ -223,10 +220,10 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubSakOrgnr();
 		stubFinnjournalposter("finnjournalposter_single_temaForNullskjerming-happy.json");
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithOrgnr();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithOrgnr();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertEquals(KANAL_REFERANSE_ID, dokumentoversikt.getJournalposter().get(0).getEksternReferanseId());
 		assertSaksbehandlerHarTilgang(dokumentoversikt);
@@ -245,10 +242,10 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		variables.put("fnr", "11111111111");
 		variables.put("fraDato", "2020-06-23");
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithFraDato(variables);
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithFraDato(variables);
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertThat(dokumentoversikt.getJournalposter()).isNotEmpty();
 	}
 
@@ -260,10 +257,10 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter-midlertidig-happy.json");
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		Journalpost journalpost = dokumentoversikt.getJournalposter().get(0);
 		assertEquals("429812815", journalpost.getJournalpostId());
 		assertSaksbehandlerHarTilgang(dokumentoversikt);
@@ -272,7 +269,7 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		assertThat(dokumentInfo.getTittel()).isEqualTo("Søknad om foreldrepenger ved fødsel");
 
 		verify(postRequestedFor(urlEqualTo("/pdl")).withRequestBody(matchingJsonPath("$.variables.ident", equalTo(AKTOER_ID))));
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
 		verify(getRequestedFor(urlEqualTo(PENSJON_API_SAK_SAMMENDRAG_URL)).withHeader("fnr", new EqualToPattern(FNR)));
 	}
@@ -285,15 +282,15 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter_single_sladdet-happy.json");
 		stubPensjonSakSammendrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertSaksbehandlerHarTilgang(dokumentoversikt);
 		verify(getRequestedFor(urlEqualTo(PENSJON_API_SAK_SAMMENDRAG_URL)).withHeader("fnr", new EqualToPattern(FNR)));
 		verify(postRequestedFor(urlEqualTo("/pdl")).withRequestBody(matchingJsonPath("$.variables.ident", equalTo(AKTOER_ID))));
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[\"21998969\"],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
 	}
 
@@ -301,13 +298,13 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 	void hentIdentForAktoerIdTechnicalFail() throws URISyntaxException {
 		stubPdl("badRequest.json");
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
 		verify(postRequestedFor(urlEqualTo("/pdl")).withRequestBody(matchingJsonPath("$.variables.ident", equalTo(AKTOER_ID))));
-		verify(0, postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter")));
+		verify(0, postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL)));
 		verify(0, getRequestedFor(urlEqualTo(PENSJON_API_SAK_SAMMENDRAG_URL)));
 	}
 
@@ -315,13 +312,13 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 	void hentIdentForAktoerIdFunctionalFail() throws URISyntaxException {
 		stubPdl("badRequest.json");
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
 		verify(postRequestedFor(urlEqualTo("/pdl")).withRequestBody(matchingJsonPath("$.variables.ident", equalTo(AKTOER_ID))));
-		verify(0, postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter")));
+		verify(0, postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL)));
 		verify(0, getRequestedFor(urlEqualTo(PENSJON_API_SAK_SAMMENDRAG_URL)));
 	}
 
@@ -334,13 +331,13 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter-empty.json");
 		stubPensjonSakSammendrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		verify(postRequestedFor(urlEqualTo("/pdl")).withRequestBody(matchingJsonPath("$.variables.ident", equalTo(AKTOER_ID))));
-		verify(1, postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter")));
+		verify(1, postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL)));
 		verify(getRequestedFor(urlEqualTo(PENSJON_API_SAK_SAMMENDRAG_URL)).withHeader("fnr", new EqualToPattern(FNR)));
 	}
 
@@ -356,13 +353,13 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 				.withStatus(OK.value())
 				.withHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)));
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		verify(postRequestedFor(urlEqualTo("/pdl")).withRequestBody(matchingJsonPath("$.variables.ident", equalTo(AKTOER_ID))));
-		verify(1, postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter")));
+		verify(1, postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL)));
 		verify(getRequestedFor(urlEqualTo(PENSJON_API_SAK_SAMMENDRAG_URL)).withHeader("fnr", new EqualToPattern(FNR)));
 	}
 
@@ -377,13 +374,13 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 				.withStatus(INTERNAL_SERVER_ERROR.value())
 				.withHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)));
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
 		verify(postRequestedFor(urlEqualTo("/pdl")).withRequestBody(matchingJsonPath("$.variables.ident", equalTo(AKTOER_ID))));
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter")).withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[]")));
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL)).withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[]")));
 		verify(getRequestedFor(urlEqualTo(PENSJON_API_SAK_SAMMENDRAG_URL)).withHeader("fnr", new EqualToPattern(FNR)));
 		verify(getRequestedFor(urlEqualTo("/bidrag/v2/pip/sak/654321")));
 	}
@@ -398,12 +395,12 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubPensjonSakSammendrag();
 		stubBidrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		verifyTilgangsmaskinenDenyPep1gAndHttpStatusCode(OK, responseEntity.getStatusCode());
-		List<GraphQLResponse.Error> errors = responseEntity.getBody().getErrors();
+		verifyTilgangsmaskinenDenyPep1gAndHttpStatusCode(OK, responseEntity.getStatus());
+		List<GraphQLResponse.Error> errors = responseEntity.getResponseBody().getErrors();
 		assertThat(errors.get(0).getExtensions().getCode()).isEqualTo(FORBIDDEN.getText());
 		assertThat(errors.get(0).getExtensions().getReasonCode()).isEqualTo(FORTROLIG_ADRESSE.code);
 	}
@@ -417,13 +414,13 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 		stubBidragForeldreskap();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		verifyDenyPep2(responseEntity.getStatusCode());
+		verifyDenyPep2(responseEntity.getStatus());
 	}
 
 	@Test
@@ -434,11 +431,11 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter-far-kta.json");
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerIdInkluderMidlertidige();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerIdInkluderMidlertidige();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 	}
 
 	@Test
@@ -450,16 +447,16 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 		stubBidrag("bidragsak-happy.json");
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertSaksbehandlerHarIkkeTilgang(dokumentoversikt);
 		assertSkjultTittel(dokumentoversikt);
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
-		assertThat(responseEntity.getStatusCode()).isSameAs(HttpStatus.OK);
-		verifyDenyPep2d(responseEntity.getStatusCode());
+		assertThat(responseEntity.getStatus()).isSameAs(HttpStatus.OK);
+		verifyDenyPep2d(responseEntity.getStatus());
 	}
 
 	@Test
@@ -471,14 +468,14 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 		stubBidrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
 		verifyEntraProxyCalled(1);
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 	}
 
 	@Test
@@ -490,13 +487,13 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 		stubBidrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
-		verifyDenyPep4(responseEntity.getStatusCode(), 1);
+		verifyDenyPep4(responseEntity.getStatus(), 1);
 		verifyMsGraphMemberOfSeveralGroupsCalled(MS_ID_SAKSBEHANDLER, 1);
 	}
 
@@ -509,15 +506,15 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 		stubBidrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertThat(dokumentoversikt.getJournalposter()).isNotEmpty();
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertThat(dokumentoversikt.getJournalposter().get(0).getDokumenter()).isEmpty();
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
-		verifyDenyPep5(responseEntity.getStatusCode(), 1);
+		verifyDenyPep5(responseEntity.getStatus(), 1);
 	}
 
 	@Test
@@ -528,14 +525,14 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter_single_bidragAndSkjermingOnlyDokvariant-happy.json");
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertSaksbehandlerHarIkkeTilgang(dokumentoversikt);
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
-		verifyDenyPep6d(responseEntity.getStatusCode(), 1);
+		verifyDenyPep6d(responseEntity.getStatus(), 1);
 	}
 
 	@Test
@@ -551,14 +548,14 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 				.withBodyFile("k9/happy-response.json")));
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertSaksbehandlerHarIkkeTilgang(dokumentoversikt);
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
-		verifyDenyPep7d(responseEntity.getStatusCode());
+		verifyDenyPep7d(responseEntity.getStatus());
 	}
 
 	@Test
@@ -571,12 +568,12 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubPensjonSakSammendrag();
 		stubBidrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		verifyTilgangsmaskinenDenyPep1gAndHttpStatusCode(OK, responseEntity.getStatusCode());
-		List<GraphQLResponse.Error> errors = responseEntity.getBody().getErrors();
+		verifyTilgangsmaskinenDenyPep1gAndHttpStatusCode(OK, responseEntity.getStatus());
+		List<GraphQLResponse.Error> errors = responseEntity.getResponseBody().getErrors();
 		assertThat(errors.get(0).getExtensions().getCode()).isEqualTo(FORBIDDEN.getText());
 		assertThat(errors.get(0).getExtensions().getReasonCode()).isEqualTo(FORTROLIG_ADRESSE.code);
 	}
@@ -590,13 +587,13 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 		stubBidragForeldreskap();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		verifyDenyPep2(responseEntity.getStatusCode());
+		verifyDenyPep2(responseEntity.getStatus());
 	}
 
 	@Test
@@ -607,11 +604,11 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter-far-kta.json");
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerIdInkluderMidlertidige(createHeadersNavUserId());
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerIdInkluderMidlertidige(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 	}
 
 	@Test
@@ -623,16 +620,16 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 		stubBidrag("bidragsak-happy.json");
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertSaksbehandlerHarIkkeTilgang(dokumentoversikt);
 		assertSkjultTittel(dokumentoversikt);
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
-		assertThat(responseEntity.getStatusCode()).isSameAs(HttpStatus.OK);
-		verifyDenyPep2d(responseEntity.getStatusCode());
+		assertThat(responseEntity.getStatus()).isSameAs(HttpStatus.OK);
+		verifyDenyPep2d(responseEntity.getStatus());
 	}
 
 	@Test
@@ -644,14 +641,14 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 		stubBidrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
 		verifyEntraProxyCalled(1);
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 	}
 
 	@Test
@@ -663,13 +660,13 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 		stubBidrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
-		verifyDenyPep4(responseEntity.getStatusCode(), 1);
+		verifyDenyPep4(responseEntity.getStatus(), 1);
 		verifyMsGraphMemberOfSeveralGroupsCalled(MS_ID_SAKSBEHANDLER, 1);
 	}
 
@@ -682,15 +679,15 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 		stubBidrag();
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertThat(dokumentoversikt.getJournalposter()).isNotEmpty();
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertThat(dokumentoversikt.getJournalposter().get(0).getDokumenter()).isEmpty();
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
-		verifyDenyPep5(responseEntity.getStatusCode(), 1);
+		verifyDenyPep5(responseEntity.getStatus(), 1);
 	}
 
 	@Test
@@ -706,14 +703,14 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 				.withBodyFile("k9/happy-response.json")));
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerId(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertSaksbehandlerHarIkkeTilgang(dokumentoversikt);
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[\"11111111111\"],\"foerste\":3,\"etterPeker\":null}")));
-		verifyDenyPep7d(responseEntity.getStatusCode());
+		verifyDenyPep7d(responseEntity.getStatus());
 	}
 
 	/*
@@ -731,10 +728,10 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter-paged-first-happy.json");
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 
-		ResponseEntity<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerIdWithSideinfo();
+		EntityExchangeResult<GraphQLResponse> responseEntity = callDokumentOversikBrukerWithAktoerIdWithSideinfo();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertThat(responseEntity.getStatusCode()).isEqualTo(OK);
+		assertThat(responseEntity.getStatus()).isEqualTo(OK);
 		assertThat(dokumentoversikt.getSideInfo().isFinnesNesteSide()).isTrue();
 		assertThat(dokumentoversikt.getSideInfo().getAntall()).isEqualTo(2);
 		assertThat(dokumentoversikt.getJournalposter())
@@ -743,62 +740,83 @@ class DokumentoversiktBrukerIT extends AbstractItest {
 				.containsExactly("429837417", "429837329");
 	}
 
-	private ResponseEntity<GraphQLResponse> callDokumentOversikBrukerWithAktoerIdWithSideinfo() throws URISyntaxException {
+	private EntityExchangeResult<GraphQLResponse> callDokumentOversikBrukerWithAktoerIdWithSideinfo() throws URISyntaxException {
 		GraphQLRequest request = new GraphQLRequest(stringFromClasspath("dokumentoversiktBruker/dokumentoversiktbruker_aktoerid_with_sideinfo.query"), null, null);
-		RequestEntity<GraphQLRequest> requestEntity = new RequestEntity<>(request, createHeaders(), HttpMethod.POST, new URI("/graphql"));
-		return restTemplate.exchange(requestEntity, GraphQLResponse.class);
+		return restTestClient.post().uri("/graphql")
+				.headers(headers -> headers.addAll(createHeaders()))
+				.body(request)
+				.exchange()
+				.returnResult(GraphQLResponse.class);
 	}
 
-	private ResponseEntity<GraphQLResponse> callDokumentOversikBrukerWithAktoerId() throws URISyntaxException {
+	private EntityExchangeResult<GraphQLResponse> callDokumentOversikBrukerWithAktoerId() throws URISyntaxException {
 		return callDokumentOversikBrukerWithAktoerId(createHeaders());
 	}
 
-	private ResponseEntity<GraphQLResponse> callDokumentOversikBrukerWithAktoerId(HttpHeaders headers) throws URISyntaxException {
+	private EntityExchangeResult<GraphQLResponse> callDokumentOversikBrukerWithAktoerId(HttpHeaders headers) throws URISyntaxException {
 		GraphQLRequest request = new GraphQLRequest(stringFromClasspath("dokumentoversiktBruker/dokumentoversiktbruker_aktoerid.query"), null, null);
-		RequestEntity<GraphQLRequest> requestEntity = new RequestEntity<>(request, headers, HttpMethod.POST, new URI("/graphql"));
-		return restTemplate.exchange(requestEntity, GraphQLResponse.class);
+		return restTestClient.post().uri("/graphql")
+				.headers(httpHeaders -> httpHeaders.addAll(headers))
+				.body(request)
+				.exchange()
+				.returnResult(GraphQLResponse.class);
 	}
 
-	private ResponseEntity<GraphQLResponse> callDokumentOversikBrukerWithAktoerIdInkluderMidlertidige() throws URISyntaxException {
+	private EntityExchangeResult<GraphQLResponse> callDokumentOversikBrukerWithAktoerIdInkluderMidlertidige() throws URISyntaxException {
 		return callDokumentOversikBrukerWithAktoerIdInkluderMidlertidige(createHeaders());
 	}
 
-	private ResponseEntity<GraphQLResponse> callDokumentOversikBrukerWithAktoerIdInkluderMidlertidige(HttpHeaders headers) throws URISyntaxException {
+	private EntityExchangeResult<GraphQLResponse> callDokumentOversikBrukerWithAktoerIdInkluderMidlertidige(HttpHeaders headers) throws URISyntaxException {
 		GraphQLRequest request = new GraphQLRequest(stringFromClasspath("dokumentoversiktBruker/dokumentoversiktbruker_aktoerid_midlertidig.query"), null, null);
-		RequestEntity<GraphQLRequest> requestEntity = new RequestEntity<>(request, createHeaders(), HttpMethod.POST, new URI("/graphql"));
-		return restTemplate.exchange(requestEntity, GraphQLResponse.class);
+		return restTestClient.post().uri("/graphql")
+				.headers(httpHeaders -> httpHeaders.addAll(headers))
+				.body(request)
+				.exchange()
+				.returnResult(GraphQLResponse.class);
 	}
 
-	private ResponseEntity<GraphQLResponse> callDokumentOversikBrukerWithFnr() throws URISyntaxException {
+	private EntityExchangeResult<GraphQLResponse> callDokumentOversikBrukerWithFnr() throws URISyntaxException {
 		return callDokumentOversikBrukerWithFnr(createHeaders());
 	}
 
-	private ResponseEntity<GraphQLResponse> callDokumentOversikBrukerWithFnr(HttpHeaders headers) throws URISyntaxException {
+	private EntityExchangeResult<GraphQLResponse> callDokumentOversikBrukerWithFnr(HttpHeaders headers) throws URISyntaxException {
 		GraphQLRequest request = new GraphQLRequest(stringFromClasspath("dokumentoversiktBruker/dokumentoversiktbruker_fnr.query"), null, null);
-		RequestEntity<GraphQLRequest> requestEntity = new RequestEntity<>(request, headers, HttpMethod.POST, new URI("/graphql"));
-		return restTemplate.exchange(requestEntity, GraphQLResponse.class);
+		return restTestClient.post().uri("/graphql")
+				.headers(httpHeaders -> httpHeaders.addAll(headers))
+				.body(request)
+				.exchange()
+				.returnResult(GraphQLResponse.class);
 	}
 
-	private ResponseEntity<GraphQLResponse> callDokumentOversikBrukerWithAktoerIdInkluderSensitivtPselv() throws URISyntaxException {
+	private EntityExchangeResult<GraphQLResponse> callDokumentOversikBrukerWithAktoerIdInkluderSensitivtPselv() throws URISyntaxException {
 		GraphQLRequest request = new GraphQLRequest(stringFromClasspath("dokumentoversiktBruker/dokumentoversiktbruker_aktoerid_sensitivtPselv.query"), null, null);
-		RequestEntity<GraphQLRequest> requestEntity = new RequestEntity<>(request, createHeaders(), HttpMethod.POST, new URI("/graphql"));
-		return restTemplate.exchange(requestEntity, GraphQLResponse.class);
+		return restTestClient.post().uri("/graphql")
+				.headers(headers -> headers.addAll(createHeaders()))
+				.body(request)
+				.exchange()
+				.returnResult(GraphQLResponse.class);
 	}
 
-	private ResponseEntity<GraphQLResponse> callDokumentOversikBrukerWithOrgnr() throws URISyntaxException {
+	private EntityExchangeResult<GraphQLResponse> callDokumentOversikBrukerWithOrgnr() throws URISyntaxException {
 		GraphQLRequest request = new GraphQLRequest(stringFromClasspath("dokumentoversiktBruker/dokumentoversiktbruker_orgnr.query"), null, null);
-		RequestEntity<GraphQLRequest> requestEntity = new RequestEntity<>(request, createHeaders(), HttpMethod.POST, new URI("/graphql"));
-		return restTemplate.exchange(requestEntity, GraphQLResponse.class);
+		return restTestClient.post().uri("/graphql")
+				.headers(headers -> headers.addAll(createHeaders()))
+				.body(request)
+				.exchange()
+				.returnResult(GraphQLResponse.class);
 	}
 
-	private Dokumentoversikt getDokumentoversikt(ResponseEntity<GraphQLResponse> responseEntity) {
-		Map<String, Object> responseEntityData = (Map<String, Object>) responseEntity.getBody().getData().get("dokumentoversiktBruker");
+	private Dokumentoversikt getDokumentoversikt(EntityExchangeResult<GraphQLResponse> responseEntity) {
+		Map<String, Object> responseEntityData = (Map<String, Object>) responseEntity.getResponseBody().getData().get("dokumentoversiktBruker");
 		return jsonMapper.convertValue(responseEntityData, Dokumentoversikt.class);
 	}
 
-	private ResponseEntity<GraphQLResponse> callDokumentOversikBrukerWithFraDato(Map<String, Object> variables) throws URISyntaxException {
+	private EntityExchangeResult<GraphQLResponse> callDokumentOversikBrukerWithFraDato(Map<String, Object> variables) throws URISyntaxException {
 		GraphQLRequest request = new GraphQLRequest(stringFromClasspath("dokumentoversiktBruker/dokumentoversiktbruker_literals.query"), null, variables);
-		RequestEntity<GraphQLRequest> requestEntity = new RequestEntity<>(request, createHeaders(), HttpMethod.POST, new URI("/graphql"));
-		return restTemplate.exchange(requestEntity, GraphQLResponse.class);
+		return restTestClient.post().uri("/graphql")
+				.headers(headers -> headers.addAll(createHeaders()))
+				.body(request)
+				.exchange()
+				.returnResult(GraphQLResponse.class);
 	}
 }

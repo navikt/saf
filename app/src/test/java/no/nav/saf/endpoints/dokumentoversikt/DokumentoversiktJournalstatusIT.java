@@ -7,12 +7,9 @@ import no.nav.saf.endpoints.graphql.GraphQLRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.RequestEntity;
-import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
-import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -50,10 +47,10 @@ class DokumentoversiktJournalstatusIT extends AbstractItest {
 						.withHeader(HttpHeaders.CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("safintern/journalpostjournalstatus/journalposter-journalstatus-happy-all.json")));
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUkjentBruker();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUkjentBruker();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+		assertEquals(HttpStatus.OK, responseEntity.getStatus());
 		assertEquals(4, dokumentoversikt.getJournalposter().size()); // 2 feilregistrert journalpost filterers bort
 		assertEquals("639658603", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertEquals(Journalstatus.UKJENT_BRUKER, dokumentoversikt.getJournalposter().get(0).getJournalstatus());
@@ -79,10 +76,10 @@ class DokumentoversiktJournalstatusIT extends AbstractItest {
 						.withHeader(HttpHeaders.CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("safintern/journalpostjournalstatus/journalposter-journalstatus-happy-page-1-of-2.json")));
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+		assertEquals(HttpStatus.OK, responseEntity.getStatus());
 		assertEquals(4, dokumentoversikt.getJournalposter().size());
 		assertEquals("639658603", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertEquals(Journalstatus.UTGAAR, dokumentoversikt.getJournalposter().get(0).getJournalstatus());
@@ -109,12 +106,12 @@ class DokumentoversiktJournalstatusIT extends AbstractItest {
 						.withHeader(HttpHeaders.CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("safintern/journalpostjournalstatus/journalposter-journalstatus-happy-page-1-of-2.json")));
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversiktWithQuery("dokumentoversiktJournalstatus/dokumentoversiktjournalstatus_utgaar_brukerHarTilgang.query");
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversiktWithQuery("dokumentoversiktJournalstatus/dokumentoversiktjournalstatus_utgaar_brukerHarTilgang.query");
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+		assertEquals(HttpStatus.OK, responseEntity.getStatus());
 		assertEquals(0, dokumentoversikt.getJournalposter().size());
-		Map<String,String> errors = ((List<Map>)responseEntity.getBody().get("errors")).getFirst();
+		Map<String, String> errors = ((List<Map>) responseEntity.getResponseBody().get("errors")).getFirst();
 		assertThat(errors).isNotNull();
 		assertThat(errors.get("message")).contains("Feltene journalposter/dokumenter/dokumentvarianter/brukerHarTilgang, journalposter/dokumenter/dokumentvarianter/brukerTilgangAvvistBegrunnelser og journalposter/brukerTilgangAvvistBegrunnelser er ikke støttet i DokumentoversiktJournalstatus-queriet");
 	}
@@ -128,10 +125,10 @@ class DokumentoversiktJournalstatusIT extends AbstractItest {
 						.withHeader(HttpHeaders.CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("safintern/journalposterjournalstatus/journalposter-journalstatus-exception-technical.json")));
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+		assertEquals(HttpStatus.OK, responseEntity.getStatus());
 		verifyEmptyJournalpostListeAndEmptySideInfo(dokumentoversikt);
 	}
 
@@ -144,10 +141,10 @@ class DokumentoversiktJournalstatusIT extends AbstractItest {
 						.withHeader(HttpHeaders.CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("safintern/journalposterjournalstatus/journalposter-journalstatus-exception-functional.json")));
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+		assertEquals(HttpStatus.OK, responseEntity.getStatus());
 		verifyEmptyJournalpostListeAndEmptySideInfo(dokumentoversikt);
 	}
 
@@ -160,10 +157,10 @@ class DokumentoversiktJournalstatusIT extends AbstractItest {
 						.withHeader(HttpHeaders.CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("safintern/journalpostjournalstatus/journalposter-journalstatus-empty.json")));
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+		assertEquals(HttpStatus.OK, responseEntity.getStatus());
 		verifyEmptyJournalpostListeAndEmptySideInfo(dokumentoversikt);
 		verify(postRequestedFor(urlEqualTo("/dokarkiv/finnjournalposterstatus"))
 				.withRequestBody(containing("{\"journalstatus\":\"U\",\"fraDato\":\"2019-01-01\",\"journalposttyper\":[\"I\",\"U\",\"N\"],\"antallRader\":5,\"etterPeker\":null}")));
@@ -178,7 +175,7 @@ class DokumentoversiktJournalstatusIT extends AbstractItest {
 						.withHeader(HttpHeaders.CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("safintern/journalpostjournalstatus/journalposter-journalstatus-single-utgaar.json")));
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertEquals(1, dokumentoversikt.getJournalposter().size());
@@ -189,7 +186,7 @@ class DokumentoversiktJournalstatusIT extends AbstractItest {
 
 		verify(postRequestedFor(urlEqualTo("/dokarkiv/finnjournalposterstatus"))
 				.withRequestBody(containing("{\"journalstatus\":\"U\",\"fraDato\":\"2019-01-01\",\"journalposttyper\":[\"I\",\"U\",\"N\"],\"antallRader\":5,\"etterPeker\":null}")));
-		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+		assertEquals(HttpStatus.OK, responseEntity.getStatus());
 	}
 
 	@Test
@@ -201,14 +198,14 @@ class DokumentoversiktJournalstatusIT extends AbstractItest {
 						.withHeader(HttpHeaders.CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("safintern/journalpostjournalstatus/journalposter-journalstatus-single-utgaar.json")));
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertEquals(0, dokumentoversikt.getJournalposter().size());
 		assertFalse(dokumentoversikt.getSideInfo().isFinnesNesteSide());
 		verify(postRequestedFor(urlEqualTo("/dokarkiv/finnjournalposterstatus"))
 				.withRequestBody(containing("{\"journalstatus\":\"U\",\"fraDato\":\"2019-01-01\",\"journalposttyper\":[\"I\",\"U\",\"N\"],\"antallRader\":5,\"etterPeker\":null}")));
-		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+		assertEquals(HttpStatus.OK, responseEntity.getStatus());
 	}
 
 	@Test
@@ -220,7 +217,7 @@ class DokumentoversiktJournalstatusIT extends AbstractItest {
 						.withHeader(HttpHeaders.CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("safintern/journalpostjournalstatus/journalposter-journalstatus-single-utgaar.json")));
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertThat(dokumentoversikt.getJournalposter()).hasSize(1);
@@ -228,7 +225,7 @@ class DokumentoversiktJournalstatusIT extends AbstractItest {
 		assertThat(dokumentoversikt.getJournalposter().get(0).getDokumenter()).isEmpty();
 		verify(postRequestedFor(urlEqualTo("/dokarkiv/finnjournalposterstatus"))
 				.withRequestBody(containing("{\"journalstatus\":\"U\",\"fraDato\":\"2019-01-01\",\"journalposttyper\":[\"I\",\"U\",\"N\"],\"antallRader\":5,\"etterPeker\":null}")));
-		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+		assertEquals(HttpStatus.OK, responseEntity.getStatus());
 	}
 
 	@Test
@@ -240,7 +237,7 @@ class DokumentoversiktJournalstatusIT extends AbstractItest {
 						.withHeader(HttpHeaders.CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("safintern/journalpostjournalstatus/journalposter-journalstatus-single-utgaar-skjermet-dokumentvariant.json")));
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversiktJournalstatusUtgaar();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertThat(dokumentoversikt.getJournalposter()).hasSize(1);
@@ -248,25 +245,28 @@ class DokumentoversiktJournalstatusIT extends AbstractItest {
 		assertSaksbehandlerHarIkkeTilgang(dokumentoversikt);
 		verify(postRequestedFor(urlEqualTo("/dokarkiv/finnjournalposterstatus"))
 				.withRequestBody(containing("{\"journalstatus\":\"U\",\"fraDato\":\"2019-01-01\",\"journalposttyper\":[\"I\",\"U\",\"N\"],\"antallRader\":5,\"etterPeker\":null}")));
-		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+		assertEquals(HttpStatus.OK, responseEntity.getStatus());
 	}
 
-	private ResponseEntity<LinkedHashMap> callDokumentOversiktJournalstatusUtgaar() throws URISyntaxException {
+	private EntityExchangeResult<LinkedHashMap> callDokumentOversiktJournalstatusUtgaar() throws URISyntaxException {
 		return callDokumentOversiktWithQuery("dokumentoversiktJournalstatus/dokumentoversiktjournalstatus_utgaar.query");
 	}
 
-	private ResponseEntity<LinkedHashMap> callDokumentOversiktJournalstatusUkjentBruker() throws URISyntaxException {
+	private EntityExchangeResult<LinkedHashMap> callDokumentOversiktJournalstatusUkjentBruker() throws URISyntaxException {
 		return callDokumentOversiktWithQuery("dokumentoversiktJournalstatus/dokumentoversiktjournalstatus_ukjent_bruker.query");
 	}
 
-	private ResponseEntity<LinkedHashMap> callDokumentOversiktWithQuery(String resourcename) throws URISyntaxException {
+	private EntityExchangeResult<LinkedHashMap> callDokumentOversiktWithQuery(String resourcename) throws URISyntaxException {
 		GraphQLRequest request = new GraphQLRequest(stringFromClasspath(resourcename), null, null);
-		RequestEntity<GraphQLRequest> requestEntity = new RequestEntity<>(request, createHeaders(), HttpMethod.POST, new URI("/graphql"));
-		return restTemplate.exchange(requestEntity, LinkedHashMap.class);
+		return restTestClient.post().uri("/graphql")
+				.headers(headers -> headers.addAll(createHeaders()))
+				.body(request)
+				.exchange()
+				.returnResult(LinkedHashMap.class);
 	}
 
-	private Dokumentoversikt getDokumentoversikt(ResponseEntity<LinkedHashMap> responseEntity) {
-		Map<String, Object> responseEntityData = (Map<String, Object>) responseEntity.getBody().get("data");
+	private Dokumentoversikt getDokumentoversikt(EntityExchangeResult<LinkedHashMap> responseEntity) {
+		Map<String, Object> responseEntityData = (Map<String, Object>) responseEntity.getResponseBody().get("data");
 		return jsonMapper.convertValue(responseEntityData.get("dokumentoversiktJournalstatus"), Dokumentoversikt.class);
 	}
 }

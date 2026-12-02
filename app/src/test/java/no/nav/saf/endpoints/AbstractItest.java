@@ -11,8 +11,7 @@ import no.nav.security.mock.oauth2.token.DefaultOAuth2TokenCallback;
 import no.nav.security.token.support.spring.test.EnableMockOAuth2Server;
 import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,6 +23,7 @@ import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.wiremock.spring.EnableWireMock;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -62,7 +62,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 @SpringBootTest(classes = {AbstractItest.TestConfig.class, ValkeyCacheTestConfig.class, ApplicationConfig.class},
 		webEnvironment = RANDOM_PORT,
 		properties = {"spring.main.allow-bean-definition-overriding=true"})
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 @ActiveProfiles(value = {"itest", "wiremock"})
 @EnableMockOAuth2Server
 @EnableWireMock
@@ -74,6 +74,7 @@ public abstract class AbstractItest {
 	protected static final String AKTOER_ID = "1912374211459";
 	protected static final String PENSJON_API_SAK_SAMMENDRAG_URL = "/pensjon/api/sak/sammendrag";
 	protected static final String PENSJON_API_PIP_HENT_BRUKER_OG_ENHETSTILGANGER_FOR_SAK_V1_URL = "/pensjon/api/pip/hentBrukerOgEnhetstilgangerForSak/v1";
+	public static final String HENT_JOURNAL_SAK_INFO_URL = "/dokarkiv/hentjournalsakinfo/finnjournalposter";
 	protected static final String SAK_API_PATH_MED_QUERY_PARA_AKTOER_ID = "/sak?aktoerId=" + AKTOER_ID;
 	protected static final String SAK_API_PATH_MED_QUERY_PARA_FAGSAK_NR = "/sak?fagsakNr=ARENA-1&applikasjon=AO01";
 
@@ -92,7 +93,7 @@ public abstract class AbstractItest {
 	}
 
 	@Autowired
-	protected TestRestTemplate restTemplate;
+	protected RestTestClient restTestClient;
 	@Autowired
 	private MockOAuth2Server server;
 	@MockitoBean
@@ -261,7 +262,7 @@ public abstract class AbstractItest {
 	}
 
 	protected static void stubFinnjournalposter(String filename) {
-		stubFor(post("/hentjournalsakinfo/finnjournalposter")
+		stubFor(post(HENT_JOURNAL_SAK_INFO_URL)
 				.willReturn(aResponse().withStatus(OK.value())
 						.withHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("joark/" + filename)));
