@@ -26,17 +26,17 @@ import static no.nav.saf.integration.token.NaisTexasAndCallIdRequestInterceptor.
 @Validated
 public class HentJournalsakinfo {
 
-	private final RestClient texasAuthorizedRestClient;
+	private final RestClient hentJournalSakInfoRestClient;
 	private final SafProperties.Endpoints endpoints;
 	private final JsonMapper jsonMapper;
 
 	@Autowired
 	public HentJournalsakinfo(final SafProperties safProperties,
 							  JsonMapper jsonMapper,
-							  final RestClient texasAuthorizedRestClient) {
+							  final RestClient hentJournalSakInfoRestClient) {
 		this.endpoints = safProperties.getEndpoints();
 		this.jsonMapper = jsonMapper;
-		this.texasAuthorizedRestClient = texasAuthorizedRestClient.mutate()
+		this.hentJournalSakInfoRestClient = hentJournalSakInfoRestClient.mutate()
 				.baseUrl(endpoints.getDokarkiv().getUrl())
 				.build();
 
@@ -44,7 +44,7 @@ public class HentJournalsakinfo {
 
 	public FinnJournalposterResponseTo finnJournalposter(FinnJournalposterRequestTo request) {
 		try {
-			return texasAuthorizedRestClient.post()
+			return hentJournalSakInfoRestClient.post()
 					.uri("/hentjournalsakinfo/finnjournalposter")
 					.attribute(TARGET_SCOPE, endpoints.getDokarkiv().getScope())
 					.body(request)

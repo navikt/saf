@@ -62,6 +62,15 @@ public class ApplicationConfig {
 	}
 
 	@Bean
+	RestClient hentJournalSakInfoRestClient(ClientHttpRequestFactory hentJournalsakInfoClientHttpRequestFactory,
+											NaisTexasConsumer naisTexasConsumer) {
+		return RestClient.builder()
+				.requestFactory(hentJournalsakInfoClientHttpRequestFactory)
+				.requestInterceptor(new NaisTexasAndCallIdRequestInterceptor(naisTexasConsumer))
+				.build();
+	}
+
+	@Bean
 	ClientHttpRequestFactory hentJournalsakInfoClientHttpRequestFactory(HttpClient hentJournalsakInfoHttpClient) {
 		return new HttpComponentsClientHttpRequestFactory(hentJournalsakInfoHttpClient);
 	}
