@@ -8,11 +8,8 @@ import no.nav.saf.endpoints.graphql.GraphQLRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.RequestEntity;
-import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
-import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -56,10 +53,10 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter-happy.json");
 		stubPdl();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertEquals("429837329", dokumentoversikt.getJournalposter().get(1).getJournalpostId());
 		assertEquals("429812815", dokumentoversikt.getJournalposter().get(2).getJournalpostId());
@@ -69,7 +66,7 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		assertSaksbehandlerHarTilgang(dokumentoversikt);
 		assertBrukerTilgang(dokumentoversikt.getJournalposter().toArray(Journalpost[]::new));
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter")).withRequestBody(matchingJsonPath("$.gsakSakIds", containing("119185782"))));
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL)).withRequestBody(matchingJsonPath("$.gsakSakIds", containing("119185782"))));
 	}
 
 	@Test
@@ -80,10 +77,10 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter-happy.json");
 		stubPdl();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertEquals("429837329", dokumentoversikt.getJournalposter().get(1).getJournalpostId());
 		assertEquals("429812815", dokumentoversikt.getJournalposter().get(2).getJournalpostId());
@@ -93,14 +90,14 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		assertSaksbehandlerHarTilgang(dokumentoversikt);
 		assertBrukerTilgang(dokumentoversikt.getJournalposter().toArray(Journalpost[]::new));
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter")).withRequestBody(matchingJsonPath("$.gsakSakIds", containing("119185782"))));
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL)).withRequestBody(matchingJsonPath("$.gsakSakIds", containing("119185782"))));
 	}
 
 	@Test
 	void shouldReturnForbiddenForDokumentoversiktFagsakWhenSystemAndNavUserIdHeaderWithoutRole() throws URISyntaxException {
 		var response = callDokumentOversikFagsakSak(createHeadersNavUserIdWithoutRoles());
 
-		assertEquals(FORBIDDEN, response.getStatusCode());
+		assertEquals(FORBIDDEN, response.getStatus());
 	}
 
 	@Test
@@ -113,10 +110,10 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter-happy-mangevedlegg.json");
 		stubPdl();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals("429837417", dokumentoversikt.getJournalposter().getFirst().getJournalpostId());
 		assertEquals("441828515", dokumentoversikt.getJournalposter().getFirst().getDokumenter().get(0).getDokumentInfoId());
 		assertEquals("441828513", dokumentoversikt.getJournalposter().getFirst().getDokumenter().get(1).getDokumentInfoId());
@@ -129,7 +126,7 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		assertEquals(KANAL_REFERANSE_ID, dokumentoversikt.getJournalposter().get(2).getEksternReferanseId());
 		assertBrukerTilgang(dokumentoversikt.getJournalposter().toArray(Journalpost[]::new));
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter")).withRequestBody(matchingJsonPath("$.gsakSakIds", containing("119185782"))));
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL)).withRequestBody(matchingJsonPath("$.gsakSakIds", containing("119185782"))));
 	}
 
 	@Test
@@ -137,17 +134,17 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		tilgangskontrollPermit();
 
 		stubSakMedFagSak("sak/sak-sakerByFagsakIdAndFagsaksystem-happy.json");
-		stubFor(post("/hentjournalsakinfo/finnjournalposter")
+		stubFor(post(HENT_JOURNAL_SAK_INFO_URL)
 				.withRequestBody(matchingJsonPath("$.gsakSakIds", containing("119185782")))
 				.willReturn(aResponse().withStatus(OK.value())
 						.withHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("joark/finnjournalposter-happy.json")));
 		stubPdl();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertEquals("429837329", dokumentoversikt.getJournalposter().get(1).getJournalpostId());
 		assertEquals("429812815", dokumentoversikt.getJournalposter().get(2).getJournalpostId());
@@ -167,10 +164,10 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubPdl();
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy.json");
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakPsak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakPsak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertEquals("429837329", dokumentoversikt.getJournalposter().get(1).getJournalpostId());
 		assertEquals("429812815", dokumentoversikt.getJournalposter().get(2).getJournalpostId());
@@ -179,7 +176,7 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		assertEquals(KANAL_REFERANSE_ID, dokumentoversikt.getJournalposter().get(2).getEksternReferanseId());
 		assertBrukerTilgang(dokumentoversikt.getJournalposter().toArray(Journalpost[]::new));
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter")).withRequestBody(matchingJsonPath("$.psakSakIds", containing("21998969"))));
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL)).withRequestBody(matchingJsonPath("$.psakSakIds", containing("21998969"))));
 	}
 
 	@Test
@@ -188,10 +185,10 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubSakMedFagSak("sak/sak-sakerByFagsakIdAndFagsaksystem-happy.json");
 		stubFinnjournalposter("finnjournalposter_single_sladdet-happy.json");
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertEquals(KANAL_REFERANSE_ID, dokumentoversikt.getJournalposter().get(0).getEksternReferanseId());
 		assertFalse(dokumentoversikt.getJournalposter().getFirst().isBrukerHarTilgang());
@@ -208,10 +205,10 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 						.withStatus(INTERNAL_SERVER_ERROR.value())
 						.withBodyFile("sak/sak-error.json")));
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals(0, dokumentoversikt.getJournalposter().size());
 	}
 
@@ -224,10 +221,10 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 						.withHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("sak/sak-error.json")));
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals(0, dokumentoversikt.getJournalposter().size());
 	}
 
@@ -240,10 +237,10 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubSakMedFagSak("sak/sak-sakerByFagsakIdAndFagsaksystem-happy.json");
 		stubFinnjournalposter("finnjournalposter-empty.json");
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals(0, dokumentoversikt.getJournalposter().size());
 	}
 
@@ -258,10 +255,10 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 						.withHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("psak-hentSakSammendragListe-technical.json")));
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakPsak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakPsak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals(0, dokumentoversikt.getJournalposter().size());
 	}
 
@@ -276,10 +273,10 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 						.withHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("psak-hentSakSammendragListe-technical.json")));
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakPsak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakPsak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		assertEquals(0, dokumentoversikt.getJournalposter().size());
 	}
 
@@ -291,13 +288,13 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter-empty.json");
 		stubPdl();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
 		verify(postRequestedFor(urlEqualTo("/pdl")).withRequestBody(matchingJsonPath("$.variables.ident", equalTo("1912374211459"))));
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"119185782\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[],\"foerste\":5,\"etterPeker\":null}")));
 	}
 
@@ -310,13 +307,13 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter-happy.json");
 		stubPdl();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertEquals(4, dokumentoversikt.getJournalposter().size());
 		assertBrukerTilgang(dokumentoversikt.getJournalposter().toArray(Journalpost[]::new));
 		assertNull(dokumentoversikt.getSideInfo());
-		verifyTilgangsmaskinenDenyPep1gAndHttpStatusCode(OK, responseEntity.getStatusCode());
+		verifyTilgangsmaskinenDenyPep1gAndHttpStatusCode(OK, responseEntity.getStatus());
 	}
 
 	@Test
@@ -327,13 +324,13 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubPdl();
 		stubBidragForeldreskap();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[],\"foerste\":5,\"etterPeker\":null}")));
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		verifyDenyPep2(responseEntity.getStatusCode());
+		verifyDenyPep2(responseEntity.getStatus());
 	}
 
 	@Test
@@ -343,14 +340,14 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter-dokumentoversiktfagsak-happy.json");
 		stubPdl();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"119185782\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[],\"foerste\":5,\"etterPeker\":null}")));
 		assertSaksbehandlerHarIkkeTilgang(dokumentoversikt);
 		assertSkjultTittel(dokumentoversikt);
-		assertThat(responseEntity.getStatusCode()).isEqualTo(OK);
+		assertThat(responseEntity.getStatus()).isEqualTo(OK);
 	}
 
 	@Test
@@ -362,14 +359,14 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubPdl();
 		stubBidrag(BISYS_BIDRAG_SAK_ID, "bidragsak-empty.json");
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[],\"foerste\":5,\"etterPeker\":null}")));
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
 		verifyEntraProxyCalled(1);
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		verifyMsGraphMemberOfSeveralGroupsCalled(MS_ID_SAKSBEHANDLER, 1);
 	}
 
@@ -381,13 +378,13 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubPdl();
 		stubBidragForeldreskap();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[],\"foerste\":5,\"etterPeker\":null}")));
-		verifyDenyPep4(responseEntity.getStatusCode(), 1);
+		verifyDenyPep4(responseEntity.getStatus(), 1);
 	}
 
 	@Test
@@ -398,15 +395,15 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubPdl();
 		stubBidragForeldreskap();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertThat(dokumentoversikt.getJournalposter()).isNotEmpty();
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertThat(dokumentoversikt.getJournalposter().get(0).getDokumenter()).isEmpty();
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[],\"foerste\":5,\"etterPeker\":null}")));
-		verifyDenyPep5(responseEntity.getStatusCode(), 1);
+		verifyDenyPep5(responseEntity.getStatus(), 1);
 	}
 
 	@Test
@@ -419,7 +416,7 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubPdl();
 		stubBidragForeldreskap();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak();
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
@@ -428,9 +425,9 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		assertThat(dokumentoversikt.getJournalposter().getFirst().getBrukerTilgangAvvistBegrunnelser()).containsExactly(new BrukerTilgangAvvistBegrunnelse("temaer_unntatt_innsyn", null));
 		assertSaksbehandlerHarIkkeTilgang(dokumentoversikt);
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[],\"foerste\":5,\"etterPeker\":null}")));
-		verifyDenyPep6d(responseEntity.getStatusCode(), 1);
+		verifyDenyPep6d(responseEntity.getStatus(), 1);
 	}
 
 	@Test
@@ -442,13 +439,13 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter-happy.json");
 		stubPdl();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertEquals(4, dokumentoversikt.getJournalposter().size());
 		assertBrukerTilgang(dokumentoversikt.getJournalposter().toArray(Journalpost[]::new));
 		assertNull(dokumentoversikt.getSideInfo());
-		verifyTilgangsmaskinenDenyPep1gAndHttpStatusCode(OK, responseEntity.getStatusCode());
+		verifyTilgangsmaskinenDenyPep1gAndHttpStatusCode(OK, responseEntity.getStatus());
 	}
 
 	@Test
@@ -458,14 +455,14 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubFinnjournalposter("finnjournalposter-dokumentoversiktfagsak-happy.json");
 		stubPdl();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"119185782\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[],\"foerste\":5,\"etterPeker\":null}")));
 		assertSaksbehandlerHarIkkeTilgang(dokumentoversikt);
 		assertSkjultTittel(dokumentoversikt);
-		assertThat(responseEntity.getStatusCode()).isEqualTo(OK);
+		assertThat(responseEntity.getStatus()).isEqualTo(OK);
 	}
 
 	@Test
@@ -476,13 +473,13 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubPdl();
 		stubBidragForeldreskap();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[],\"foerste\":5,\"etterPeker\":null}")));
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		verifyDenyPep2(responseEntity.getStatusCode());
+		verifyDenyPep2(responseEntity.getStatus());
 	}
 
 	@Test
@@ -494,14 +491,14 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubPdl();
 		stubBidrag(BISYS_BIDRAG_SAK_ID, "bidragsak-empty.json");
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[],\"foerste\":5,\"etterPeker\":null}")));
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
 		verifyEntraProxyCalled(1);
-		assertEquals(OK, responseEntity.getStatusCode());
+		assertEquals(OK, responseEntity.getStatus());
 		verifyMsGraphMemberOfSeveralGroupsCalled(MS_ID_SAKSBEHANDLER, 1);
 	}
 
@@ -513,13 +510,13 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubPdl();
 		stubBidragForeldreskap();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		verifyEmptyJournalpostListeAndNullSideInfo(dokumentoversikt);
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[],\"foerste\":5,\"etterPeker\":null}")));
-		verifyDenyPep4(responseEntity.getStatusCode(), 1);
+		verifyDenyPep4(responseEntity.getStatus(), 1);
 	}
 
 	@Test
@@ -530,15 +527,15 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubPdl();
 		stubBidragForeldreskap();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertThat(dokumentoversikt.getJournalposter()).isNotEmpty();
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
 		assertThat(dokumentoversikt.getJournalposter().get(0).getDokumenter()).isEmpty();
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[],\"foerste\":5,\"etterPeker\":null}")));
-		verifyDenyPep5(responseEntity.getStatusCode(), 1);
+		verifyDenyPep5(responseEntity.getStatus(), 1);
 	}
 
 	@Test
@@ -551,7 +548,7 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		stubPdl();
 		stubBidragForeldreskap();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
+		EntityExchangeResult<LinkedHashMap> responseEntity = callDokumentOversikFagsakSak(createHeadersNavUserId());
 		Dokumentoversikt dokumentoversikt = getDokumentoversikt(responseEntity);
 
 		assertEquals("429837417", dokumentoversikt.getJournalposter().get(0).getJournalpostId());
@@ -560,35 +557,39 @@ class DokumentoversiktFagsakIT extends AbstractItest {
 		assertThat(dokumentoversikt.getJournalposter().getFirst().getBrukerTilgangAvvistBegrunnelser()).containsExactly(new BrukerTilgangAvvistBegrunnelse("temaer_unntatt_innsyn", null));
 		assertSaksbehandlerHarIkkeTilgang(dokumentoversikt);
 
-		verify(postRequestedFor(urlEqualTo("/hentjournalsakinfo/finnjournalposter"))
+		verify(postRequestedFor(urlEqualTo(HENT_JOURNAL_SAK_INFO_URL))
 				.withRequestBody(containing("{\"gsakSakIds\":[\"135695442\"],\"psakSakIds\":[],\"fraDato\":\"0001-01-01\",\"tilDato\":null,\"inkluderJournalStatus\":[\"FL\",\"FS\",\"J\",\"E\"],\"inkluderJournalpostType\":[\"I\",\"U\",\"N\"],\"visFeilregistrerte\":false,\"alleIdenter\":[],\"foerste\":5,\"etterPeker\":null}")));
-		verifyDenyPep6d(responseEntity.getStatusCode(), 1);
+		verifyDenyPep6d(responseEntity.getStatus(), 1);
 	}
 
-	private ResponseEntity<LinkedHashMap> callDokumentOversikFagsakPsak() throws URISyntaxException {
+	private EntityExchangeResult<LinkedHashMap> callDokumentOversikFagsakPsak() throws URISyntaxException {
 		return callDokumentOversikFagsakPsak(createHeaders());
 	}
 
-	private ResponseEntity<LinkedHashMap> callDokumentOversikFagsakPsak(HttpHeaders headers) throws URISyntaxException {
+	private EntityExchangeResult<LinkedHashMap> callDokumentOversikFagsakPsak(HttpHeaders headers) throws URISyntaxException {
 		return callDokumentOversikFagsakSak(headers, "dokumentoversiktFagsak/dokumentoversiktfagsak_psak.query");
 	}
 
-	private ResponseEntity<LinkedHashMap> callDokumentOversikFagsakSak() throws URISyntaxException {
+	private EntityExchangeResult<LinkedHashMap> callDokumentOversikFagsakSak() throws URISyntaxException {
 		return callDokumentOversikFagsakSak(createHeaders(), "dokumentoversiktFagsak/dokumentoversiktfagsak_gsak.query");
 	}
 
-	private ResponseEntity<LinkedHashMap> callDokumentOversikFagsakSak(HttpHeaders headers) throws URISyntaxException {
+	private EntityExchangeResult<LinkedHashMap> callDokumentOversikFagsakSak(HttpHeaders headers) throws URISyntaxException {
 		return callDokumentOversikFagsakSak(headers, "dokumentoversiktFagsak/dokumentoversiktfagsak_gsak.query");
 	}
 
-	private ResponseEntity<LinkedHashMap> callDokumentOversikFagsakSak(HttpHeaders headers, String queryFile) throws URISyntaxException {
+	private EntityExchangeResult<LinkedHashMap> callDokumentOversikFagsakSak(HttpHeaders headers, String queryFile) throws URISyntaxException {
 		GraphQLRequest request = new GraphQLRequest(stringFromClasspath(queryFile), null, null);
-		RequestEntity<GraphQLRequest> requestEntity = new RequestEntity<>(request, headers, HttpMethod.POST, new URI("/graphql"));
-		return restTemplate.exchange(requestEntity, LinkedHashMap.class);
+		return restTestClient.post()
+				.uri("/graphql")
+				.headers(httpHeaders -> httpHeaders.addAll(headers))
+				.body(request)
+				.exchange()
+				.returnResult(LinkedHashMap.class);
 	}
 
-	private Dokumentoversikt getDokumentoversikt(ResponseEntity<LinkedHashMap> responseEntity) {
-		Map<String, Object> responseEntityData = (Map<String, Object>) responseEntity.getBody().get("data");
+	private Dokumentoversikt getDokumentoversikt(EntityExchangeResult<LinkedHashMap> responseEntity) {
+		Map<String, Object> responseEntityData = (Map<String, Object>) responseEntity.getResponseBody().get("data");
 		return jsonMapper.convertValue(responseEntityData.get("dokumentoversiktFagsak"), Dokumentoversikt.class);
 	}
 }

@@ -20,11 +20,8 @@ import no.nav.saf.tilgangskontroll.pep.DenyReasonCode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.RequestEntity;
 
-import java.net.URI;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -917,8 +914,11 @@ class JournalpostIT extends AbstractItest {
 	@SneakyThrows
 	private GraphQLResponse journalpostQuery(String queryFile, HttpHeaders httpHeaders) {
 		GraphQLRequest request = new GraphQLRequest(stringFromClasspath("journalpost/" + queryFile), null, null);
-		RequestEntity<GraphQLRequest> requestEntity = new RequestEntity<>(request, httpHeaders, HttpMethod.POST, new URI("/graphql"));
-		return restTemplate.exchange(requestEntity, GraphQLResponse.class).getBody();
+		return restTestClient.post().uri("/graphql")
+				.headers(headers -> headers.addAll(httpHeaders))
+				.body(request)
+				.exchange()
+				.returnResult(GraphQLResponse.class).getResponseBody();
 	}
 
 	private Journalpost parseJournalpost(GraphQLResponse graphQLResponse) {

@@ -11,12 +11,9 @@ import no.nav.saf.endpoints.graphql.GraphQLRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.RequestEntity;
-import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import tools.jackson.core.type.TypeReference;
 
-import java.net.URI;
 import java.net.URISyntaxException;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -147,7 +144,7 @@ class TilknyttedeJournalposterIT extends AbstractItest {
 	void shouldReturnForbiddenForTilknyttedeJournalposterWhenSystemAndNavUserIdHeaderWithoutRole() throws Exception {
 		var response = tilknyttedeJournalposterGjenbrukQuery(createHeadersNavUserIdWithoutRoles());
 
-		assertThat(response.getStatusCode(), is(FORBIDDEN));
+		assertThat(response.getStatus(), is(FORBIDDEN));
 	}
 
 	@Test
@@ -491,7 +488,7 @@ class TilknyttedeJournalposterIT extends AbstractItest {
 
 		var response = tilknyttedeJournalposterGjenbrukQuery();
 
-		assertThat(response.getBody().get("errors"), nullValue());
+		assertThat(response.getResponseBody().get("errors"), nullValue());
 
 		List<Journalpost> tilknyttedeJournalposter = parseJournalpost(response);
 
@@ -501,18 +498,21 @@ class TilknyttedeJournalposterIT extends AbstractItest {
 		assertThat(tilknyttedeJournalposter.getFirst().getBruker().getType(), is(FNR));
 	}
 
-	private ResponseEntity<LinkedHashMap> tilknyttedeJournalposterGjenbrukQuery() throws URISyntaxException {
+	private EntityExchangeResult<LinkedHashMap> tilknyttedeJournalposterGjenbrukQuery() throws URISyntaxException {
 		return tilknyttedeJournalposterGjenbrukQuery(createHeaders());
 	}
 
-	private ResponseEntity<LinkedHashMap> tilknyttedeJournalposterGjenbrukQuery(HttpHeaders headers) throws URISyntaxException {
+	private EntityExchangeResult<LinkedHashMap> tilknyttedeJournalposterGjenbrukQuery(HttpHeaders headers) throws URISyntaxException {
 		GraphQLRequest request = new GraphQLRequest(stringFromClasspath("tilknyttedejournalposter/tilknyttedejournalpostergjenbruk.query"), null, null);
-		RequestEntity<GraphQLRequest> requestEntity = new RequestEntity<>(request, headers, HttpMethod.POST, new URI("/graphql"));
-		return restTemplate.exchange(requestEntity, LinkedHashMap.class);
+		return restTestClient.post().uri("/graphql")
+				.headers(httpHeaders -> httpHeaders.addAll(headers))
+				.body(request)
+				.exchange()
+				.returnResult(LinkedHashMap.class);
 	}
 
-	private List<Journalpost> parseJournalpost(ResponseEntity<LinkedHashMap> responseEntity) {
-		Map<String, Object> responseEntityData = (Map<String, Object>) responseEntity.getBody().get("data");
+	private List<Journalpost> parseJournalpost(EntityExchangeResult<LinkedHashMap> responseEntity) {
+		Map<String, Object> responseEntityData = (Map<String, Object>) responseEntity.getResponseBody().get("data");
 
 		return responseEntityData == null ? null : jsonMapper.convertValue(responseEntityData.get("tilknyttedeJournalposter"), new TypeReference<List<Journalpost>>() {
 		});

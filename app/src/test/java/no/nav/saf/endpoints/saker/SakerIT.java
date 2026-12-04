@@ -7,12 +7,9 @@ import no.nav.saf.endpoints.graphql.GraphQLRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.RequestEntity;
-import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import tools.jackson.core.type.TypeReference;
 
-import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -49,9 +46,9 @@ class SakerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy.json");
 		stubBidrag();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callSakerWithAktoerId();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callSakerWithAktoerId();
 		List<Sak> saker = parseSaker(responseEntity);
-		assertThat(responseEntity.getStatusCode()).isEqualTo(OK);
+		assertThat(responseEntity.getStatus()).isEqualTo(OK);
 		assertThat(saker).hasSize(2)
 				.extracting("arkivsaksnummer", "arkivsaksystem", "datoOpprettet", "fagsaksystem", "fagsakId", "sakstype", "tema")
 				.containsExactly(
@@ -70,7 +67,7 @@ class SakerIT extends AbstractItest {
 		var responseEntity = callSakerWithAktoerId();
 		var saker = parseSaker(responseEntity);
 
-		assertThat(responseEntity.getStatusCode()).isEqualTo(OK);
+		assertThat(responseEntity.getStatus()).isEqualTo(OK);
 		assertThat(saker).hasSize(1)
 				.extracting("arkivsaksnummer", "arkivsaksystem", "datoOpprettet", "fagsaksystem", "fagsakId", "sakstype", "tema")
 				.containsExactly(
@@ -89,7 +86,7 @@ class SakerIT extends AbstractItest {
 		var responseEntity = callSakerWithAktoerId();
 		var saker = parseSaker(responseEntity);
 
-		assertThat(responseEntity.getStatusCode()).isEqualTo(OK);
+		assertThat(responseEntity.getStatus()).isEqualTo(OK);
 
 		assertThat(saker)
 				.hasSize(2)
@@ -110,7 +107,7 @@ class SakerIT extends AbstractItest {
 		var responseEntity = callSakerWithAktoerId();
 		var saker = parseSaker(responseEntity);
 
-		assertThat(responseEntity.getStatusCode()).isEqualTo(OK);
+		assertThat(responseEntity.getStatus()).isEqualTo(OK);
 
 		assertThat(saker)
 				.hasSize(5)
@@ -132,9 +129,9 @@ class SakerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy.json");
 		stubBidrag();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callSakerWithAktoerId();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callSakerWithAktoerId();
 		List<Sak> saker = parseSaker(responseEntity);
-		assertThat(responseEntity.getStatusCode()).isEqualTo(OK);
+		assertThat(responseEntity.getStatus()).isEqualTo(OK);
 		assertThat(saker).hasSize(2)
 				.extracting("arkivsaksnummer", "arkivsaksystem", "datoOpprettet", "fagsaksystem", "fagsakId", "sakstype", "tema")
 				.containsExactly(
@@ -147,7 +144,7 @@ class SakerIT extends AbstractItest {
 	void shouldReturnNoSakerWhenDenyOnPep1g() {
 		tilgangskontrollDenyPep1g();
 		stubPdl();
-		ResponseEntity<LinkedHashMap> responseEntity = callSakerWithAktoerId();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callSakerWithAktoerId();
 		List<Sak> saker = parseSaker(responseEntity);
 
 		assertThat(saker).isEmpty();
@@ -161,10 +158,10 @@ class SakerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 		stubBidragForeldreskap();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callSakerWithAktoerId();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callSakerWithAktoerId();
 		List<Sak> saker = parseSaker(responseEntity);
 		assertThat(saker).isEmpty();
-		verifyDenyPep2(responseEntity.getStatusCode());
+		verifyDenyPep2(responseEntity.getStatus());
 	}
 
 	@Test
@@ -175,10 +172,10 @@ class SakerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 		stubBidrag("bidragsak-happy.json");
 
-		ResponseEntity<LinkedHashMap> responseEntity = callSakerWithAktoerId();
+		EntityExchangeResult<LinkedHashMap> responseEntity = callSakerWithAktoerId();
 		List<Sak> saker = parseSaker(responseEntity);
 		assertThat(saker).isEmpty();
-		verifyTilgangsmaskinenDenyPep3AndHttpStatusCode(responseEntity.getStatusCode());
+		verifyTilgangsmaskinenDenyPep3AndHttpStatusCode(responseEntity.getStatus());
 	}
 
 	@Test
@@ -189,9 +186,9 @@ class SakerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy.json");
 		stubBidrag();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callSakerWithAktoerId(createHeadersNavUserId());
+		EntityExchangeResult<LinkedHashMap> responseEntity = callSakerWithAktoerId(createHeadersNavUserId());
 		List<Sak> saker = parseSaker(responseEntity);
-		assertThat(responseEntity.getStatusCode()).isEqualTo(OK);
+		assertThat(responseEntity.getStatus()).isEqualTo(OK);
 		assertThat(saker).hasSize(2)
 				.extracting("arkivsaksnummer", "arkivsaksystem", "datoOpprettet", "fagsaksystem", "fagsakId", "sakstype", "tema")
 				.containsExactly(
@@ -204,15 +201,15 @@ class SakerIT extends AbstractItest {
 	void shouldReturnForbiddenForSakerWhenSystemAndNavUserIdHeaderWithoutRole() {
 		var response = callSakerWithAktoerId(createHeadersNavUserIdWithoutRoles());
 
-		assertThat(response.getStatusCode()).isEqualTo(FORBIDDEN);
-		assertThat(response.getBody().get("message")).isEqualTo("Tilgang er avvist. Tjeneste kalt med Nav-User-Id header og maskin-til-maskin Entra token krever role=tilgang_nav_user_id_header.");
+		assertThat(response.getStatus()).isEqualTo(FORBIDDEN);
+		assertThat(response.getResponseBody().get("message")).isEqualTo("Tilgang er avvist. Tjeneste kalt med Nav-User-Id header og maskin-til-maskin Entra token krever role=tilgang_nav_user_id_header.");
 	}
 
 	@Test
 	void shouldReturnNoSakerWhenDenyOnPep1gWhenNavUserIdHeader() {
 		tilgangskontrollDenyPep1g();
 		stubPdl();
-		ResponseEntity<LinkedHashMap> responseEntity = callSakerWithAktoerId(createHeadersNavUserId());
+		EntityExchangeResult<LinkedHashMap> responseEntity = callSakerWithAktoerId(createHeadersNavUserId());
 		List<Sak> saker = parseSaker(responseEntity);
 
 		assertThat(saker).isEmpty();
@@ -226,10 +223,10 @@ class SakerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 		stubBidragForeldreskap();
 
-		ResponseEntity<LinkedHashMap> responseEntity = callSakerWithAktoerId(createHeadersNavUserId());
+		EntityExchangeResult<LinkedHashMap> responseEntity = callSakerWithAktoerId(createHeadersNavUserId());
 		List<Sak> saker = parseSaker(responseEntity);
 		assertThat(saker).isEmpty();
-		verifyDenyPep2(responseEntity.getStatusCode());
+		verifyDenyPep2(responseEntity.getStatus());
 	}
 
 	@Test
@@ -240,26 +237,29 @@ class SakerIT extends AbstractItest {
 		stubPensjonSakSammendrag("psak-hentSakSammendragListe-happy-empty.json");
 		stubBidrag("bidragsak-happy.json");
 
-		ResponseEntity<LinkedHashMap> responseEntity = callSakerWithAktoerId(createHeadersNavUserId());
+		EntityExchangeResult<LinkedHashMap> responseEntity = callSakerWithAktoerId(createHeadersNavUserId());
 		List<Sak> saker = parseSaker(responseEntity);
 		assertThat(saker).isEmpty();
-		verifyTilgangsmaskinenDenyPep3AndHttpStatusCode(responseEntity.getStatusCode());
+		verifyTilgangsmaskinenDenyPep3AndHttpStatusCode(responseEntity.getStatus());
 	}
 
 	@SneakyThrows
-	private ResponseEntity<LinkedHashMap> callSakerWithAktoerId() {
+	private EntityExchangeResult<LinkedHashMap> callSakerWithAktoerId() {
 		return callSakerWithAktoerId(createHeaders());
 	}
 
 	@SneakyThrows
-	private ResponseEntity<LinkedHashMap> callSakerWithAktoerId(HttpHeaders headers) {
+	private EntityExchangeResult<LinkedHashMap> callSakerWithAktoerId(HttpHeaders headers) {
 		GraphQLRequest request = new GraphQLRequest(stringFromClasspath("saker/saker_aktoerid.query"), null, null);
-		RequestEntity<GraphQLRequest> requestEntity = new RequestEntity<>(request, headers, HttpMethod.POST, new URI("/graphql"));
-		return restTemplate.exchange(requestEntity, LinkedHashMap.class);
+		return restTestClient.post().uri("/graphql")
+				.headers(httpHeaders -> httpHeaders.addAll(headers))
+				.body(request)
+				.exchange()
+				.returnResult(LinkedHashMap.class);
 	}
 
-	private List<Sak> parseSaker(ResponseEntity<LinkedHashMap> responseEntity) {
-		Map<String, Object> responseEntityData = (Map<String, Object>) responseEntity.getBody().get("data");
+	private List<Sak> parseSaker(EntityExchangeResult<LinkedHashMap> responseEntity) {
+		Map<String, Object> responseEntityData = (Map<String, Object>) responseEntity.getResponseBody().get("data");
 		return jsonMapper.convertValue(responseEntityData.get("saker"), new TypeReference<>() {
 		});
 	}

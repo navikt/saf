@@ -12,10 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.RequestEntity;
-import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
-import java.net.URI;
 import java.util.List;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
@@ -78,7 +76,7 @@ class HentDokumentIT extends AbstractItest {
 
 		ListAppender<ILoggingEvent> listAppender = initialiseLogAppender();
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		assertOkArkivResponse(responseEntity);
 		verify(getRequestedFor(urlEqualTo("/dokarkiv/hentdokument/" + DOKUMENT_ID + "/" + VARIANTFORMAT)));
@@ -117,7 +115,7 @@ class HentDokumentIT extends AbstractItest {
 
 		ListAppender<ILoggingEvent> listAppender = initialiseLogAppender();
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		assertOkArkivResponse(responseEntity);
 		verify(getRequestedFor(urlEqualTo("/dokarkiv/hentdokument/" + DOKUMENT_ID + "/" + VARIANTFORMAT)));
@@ -153,7 +151,7 @@ class HentDokumentIT extends AbstractItest {
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-happy.json");
 		stubPdl();
 
-		ResponseEntity<String> responseEntity = callHentDokument(ORIGINAL);
+		EntityExchangeResult<String> responseEntity = callHentDokument(ORIGINAL);
 
 		assertOkXmlOriginalResponse(responseEntity);
 		verify(postRequestedFor(urlEqualTo("/pdl")));
@@ -167,7 +165,7 @@ class HentDokumentIT extends AbstractItest {
 		stubHappyHentDokumentJson();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-happy.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument(ORIGINAL);
+		EntityExchangeResult<String> responseEntity = callHentDokument(ORIGINAL);
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
 		assertOkJsonResponse(responseEntity);
@@ -181,7 +179,7 @@ class HentDokumentIT extends AbstractItest {
 		stubHappyHentDokument();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-org-happy.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		assertOkArkivResponse(responseEntity);
 		verify(getRequestedFor(urlEqualTo("/dokarkiv/hentdokument/" + DOKUMENT_ID + "/" + VARIANTFORMAT)));
@@ -194,7 +192,7 @@ class HentDokumentIT extends AbstractItest {
 		stubHappyHentDokument();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-org-happy.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		assertOkArkivResponse(responseEntity);
 		verify(getRequestedFor(urlEqualTo("/dokarkiv/hentdokument/" + DOKUMENT_ID + "/" + VARIANTFORMAT)));
@@ -208,7 +206,7 @@ class HentDokumentIT extends AbstractItest {
 		stubHappyHentDokument();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-org-whitespace.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		assertOkArkivResponse(responseEntity);
 		verify(getRequestedFor(urlEqualTo("/dokarkiv/hentdokument/" + DOKUMENT_ID + "/" + VARIANTFORMAT)));
@@ -222,7 +220,7 @@ class HentDokumentIT extends AbstractItest {
 		stubDokarkivJournalpost("journalpost-dokumentinfo-pensjon-happy.json");
 		stubPensjonBrukerForSak();
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		assertOkArkivResponse(responseEntity);
 		verify(getRequestedFor(urlEqualTo("/dokarkiv/hentdokument/" + DOKUMENT_ID + "/" + VARIANTFORMAT)));
@@ -236,7 +234,7 @@ class HentDokumentIT extends AbstractItest {
 		stubHappyHentDokument();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-midlertidig-happy.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		assertOkArkivResponse(responseEntity);
 		verify(getRequestedFor(urlEqualTo("/dokarkiv/hentdokument/" + DOKUMENT_ID + "/" + VARIANTFORMAT)));
@@ -248,7 +246,7 @@ class HentDokumentIT extends AbstractItest {
 		stubHappyHentDokument();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-midlertidig-bruker-empty.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		assertOkArkivResponse(responseEntity);
 		verify(getRequestedFor(urlEqualTo("/dokarkiv/hentdokument/" + DOKUMENT_ID + "/" + VARIANTFORMAT)));
@@ -260,7 +258,7 @@ class HentDokumentIT extends AbstractItest {
 		stubHappyHentDokument();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-midlertidig-saksrelasjon-empty.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		assertOkArkivResponse(responseEntity);
 		verify(getRequestedFor(urlEqualTo("/dokarkiv/hentdokument/" + DOKUMENT_ID + "/" + VARIANTFORMAT)));
@@ -273,7 +271,7 @@ class HentDokumentIT extends AbstractItest {
 		stubHappyHentDokument(SLADDET_VARIANTFORMAT);
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-sladdet-happy.json");
 
-		ResponseEntity<String> responseEntity = callHentDokumentSladdetVariant();
+		EntityExchangeResult<String> responseEntity = callHentDokumentSladdetVariant();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
 		assertOkSladdetResponse(responseEntity);
@@ -287,7 +285,7 @@ class HentDokumentIT extends AbstractItest {
 		stubHappyHentDokument(SLADDET_VARIANTFORMAT);
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-sladdet-happy.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument(createHeaders(), null);
+		EntityExchangeResult<String> responseEntity = callHentDokument(createHeaders(), null);
 
 		assertOkSladdetResponse(responseEntity);
 		verify(getRequestedFor(urlEqualTo("/dokarkiv/hentdokument/" + DOKUMENT_ID + "/" + SLADDET_VARIANTFORMAT)));
@@ -300,7 +298,7 @@ class HentDokumentIT extends AbstractItest {
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-happy.json");
 		stubPdl();
 
-		ResponseEntity<String> responseEntity = callHentDokument(createHeaders(), null);
+		EntityExchangeResult<String> responseEntity = callHentDokument(createHeaders(), null);
 
 		assertOkArkivResponse(responseEntity);
 		verify(getRequestedFor(urlEqualTo("/dokarkiv/hentdokument/" + DOKUMENT_ID + "/" + VARIANTFORMAT)));
@@ -312,10 +310,10 @@ class HentDokumentIT extends AbstractItest {
 		stubPdl();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-uten-sladdet-eller-arkiv.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument(createHeaders(), null);
+		EntityExchangeResult<String> responseEntity = callHentDokument(createHeaders(), null);
 
-		assertEquals(NOT_FOUND, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody())
+		assertEquals(NOT_FOUND, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody())
 				.contains("Dokument med journalpostId=%s og dokumentInfoId=%s har ingen SLADDET- eller ARKIV-variant for automatisk valg"
 						.formatted(JOURNALPOST_ID, DOKUMENT_ID));
 		verify(0, getRequestedFor(urlEqualTo("/dokarkiv/hentdokument/" + DOKUMENT_ID + "/" + ORIGINAL_VARIANTFORMAT)));
@@ -327,7 +325,7 @@ class HentDokumentIT extends AbstractItest {
 		stubHappyHentDokument(ORIGINAL_VARIANTFORMAT);
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-happy.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument(createHeadersClientCredentialWithoutRoles(), ORIGINAL);
+		EntityExchangeResult<String> responseEntity = callHentDokument(createHeadersClientCredentialWithoutRoles(), ORIGINAL);
 		assertOkOriginalResponse(responseEntity);
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
@@ -341,10 +339,10 @@ class HentDokumentIT extends AbstractItest {
 		stubMsGraphMemberOfNoGroupsDefaultSaksbehandler();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-org-happy.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
-		assertThat(responseEntity.getStatusCode()).isEqualTo(FORBIDDEN);
-		assertThat(responseEntity.getBody()).contains("Journalpost/dokument er knyttet til organisasjon underlagt NAV og det krever egen ansatt behandling for oppslag på denne.");
+		assertThat(responseEntity.getStatus()).isEqualTo(FORBIDDEN);
+		assertThat(responseEntity.getResponseBody()).contains("Journalpost/dokument er knyttet til organisasjon underlagt NAV og det krever egen ansatt behandling for oppslag på denne.");
 	}
 
 	@Test
@@ -353,11 +351,11 @@ class HentDokumentIT extends AbstractItest {
 		stubPdl();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-happy.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
-		verifyTilgangsmaskinenDenyPep1gAndHttpStatusCode(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains(PEP1G_DENY_REASON);
+		verifyTilgangsmaskinenDenyPep1gAndHttpStatusCode(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains(PEP1G_DENY_REASON);
 	}
 
 	@Test
@@ -366,11 +364,11 @@ class HentDokumentIT extends AbstractItest {
 		stubPdl();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-tema-far.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
 		tilgangskontrollDenyPep2();
-		assertThat(responseEntity.getBody()).contains(PEP2_DENY_REASON);
+		assertThat(responseEntity.getResponseBody()).contains(PEP2_DENY_REASON);
 	}
 
 	@Test
@@ -379,10 +377,10 @@ class HentDokumentIT extends AbstractItest {
 		tilgangskontrollDenyPep2();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-midlertidig-ingen-bruker-tema-far.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains(PEP2_DENY_REASON);
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains(PEP2_DENY_REASON);
 	}
 
 	@Test
@@ -392,11 +390,11 @@ class HentDokumentIT extends AbstractItest {
 		stubPdl();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-tema-bid.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains("Saksbehandler har ikke tilgang til tema ressursen tilhører. Saksbehandler må være i gruppen 0000-GA-TEMA_BID i Entra ID.");
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains("Saksbehandler har ikke tilgang til tema ressursen tilhører. Saksbehandler må være i gruppen 0000-GA-TEMA_BID i Entra ID.");
 	}
 
 	@Test
@@ -406,11 +404,11 @@ class HentDokumentIT extends AbstractItest {
 		stubPdl();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-avsluttet-sak.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains("Saksbehandler har ikke tilgang til ressurs som er tilknyttet en avsluttet sak");
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains("Saksbehandler har ikke tilgang til ressurs som er tilknyttet en avsluttet sak");
 	}
 
 	@Test
@@ -420,18 +418,18 @@ class HentDokumentIT extends AbstractItest {
 		stubMsGraphMemberOfNoGroupsDefaultSaksbehandler();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-org-happy.json");
 
-		ResponseEntity<String> responseEntity = callHentDokumentNavUserIdHeader();
+		EntityExchangeResult<String> responseEntity = callHentDokumentNavUserIdHeader();
 
-		assertThat(responseEntity.getStatusCode()).isEqualTo(FORBIDDEN);
-		assertThat(responseEntity.getBody()).contains("Journalpost/dokument er knyttet til organisasjon underlagt NAV og det krever egen ansatt behandling for oppslag på denne.");
+		assertThat(responseEntity.getStatus()).isEqualTo(FORBIDDEN);
+		assertThat(responseEntity.getResponseBody()).contains("Journalpost/dokument er knyttet til organisasjon underlagt NAV og det krever egen ansatt behandling for oppslag på denne.");
 	}
 
 	@Test
 	void shouldReturnForbiddenForHentDokumentWhenSystemAndNavUserIdHeader() {
 		var response = callHentDokumentNavUserIdHeaderWithoutRoles();
 
-		assertThat(response.getStatusCode()).isEqualTo(FORBIDDEN);
-		assertThat(response.getBody()).contains("Tilgang er avvist. Tjeneste kalt med Nav-User-Id header og maskin-til-maskin Entra token krever role=tilgang_nav_user_id_header.");
+		assertThat(response.getStatus()).isEqualTo(FORBIDDEN);
+		assertThat(response.getResponseBody()).contains("Tilgang er avvist. Tjeneste kalt med Nav-User-Id header og maskin-til-maskin Entra token krever role=tilgang_nav_user_id_header.");
 	}
 
 	@Test
@@ -440,11 +438,11 @@ class HentDokumentIT extends AbstractItest {
 		stubPdl();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-happy.json");
 
-		ResponseEntity<String> responseEntity = callHentDokumentNavUserIdHeader();
+		EntityExchangeResult<String> responseEntity = callHentDokumentNavUserIdHeader();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
-		verifyTilgangsmaskinenDenyPep1gAndHttpStatusCode(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains(PEP1G_DENY_REASON);
+		verifyTilgangsmaskinenDenyPep1gAndHttpStatusCode(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains(PEP1G_DENY_REASON);
 	}
 
 	@Test
@@ -453,11 +451,11 @@ class HentDokumentIT extends AbstractItest {
 		stubPdl();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-tema-far.json");
 
-		ResponseEntity<String> responseEntity = callHentDokumentNavUserIdHeader();
+		EntityExchangeResult<String> responseEntity = callHentDokumentNavUserIdHeader();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
 		tilgangskontrollDenyPep2();
-		assertThat(responseEntity.getBody()).contains(PEP2_DENY_REASON);
+		assertThat(responseEntity.getResponseBody()).contains(PEP2_DENY_REASON);
 	}
 
 	@Test
@@ -466,10 +464,10 @@ class HentDokumentIT extends AbstractItest {
 		tilgangskontrollDenyPep2();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-midlertidig-ingen-bruker-tema-far.json");
 
-		ResponseEntity<String> responseEntity = callHentDokumentNavUserIdHeader();
+		EntityExchangeResult<String> responseEntity = callHentDokumentNavUserIdHeader();
 
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains(PEP2_DENY_REASON);
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains(PEP2_DENY_REASON);
 	}
 
 	@Test
@@ -479,11 +477,11 @@ class HentDokumentIT extends AbstractItest {
 		stubPdl();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-tema-bid.json");
 
-		ResponseEntity<String> responseEntity = callHentDokumentNavUserIdHeader();
+		EntityExchangeResult<String> responseEntity = callHentDokumentNavUserIdHeader();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains("Saksbehandler har ikke tilgang til tema ressursen tilhører. Saksbehandler må være i gruppen 0000-GA-TEMA_BID i Entra ID.");
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains("Saksbehandler har ikke tilgang til tema ressursen tilhører. Saksbehandler må være i gruppen 0000-GA-TEMA_BID i Entra ID.");
 	}
 
 	@Test
@@ -493,11 +491,11 @@ class HentDokumentIT extends AbstractItest {
 		stubPdl();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-avsluttet-sak.json");
 
-		ResponseEntity<String> responseEntity = callHentDokumentNavUserIdHeader();
+		EntityExchangeResult<String> responseEntity = callHentDokumentNavUserIdHeader();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains("Saksbehandler har ikke tilgang til ressurs som er tilknyttet en avsluttet sak");
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains("Saksbehandler har ikke tilgang til ressurs som er tilknyttet en avsluttet sak");
 	}
 
 	@Test
@@ -505,9 +503,9 @@ class HentDokumentIT extends AbstractItest {
 		stubPdl();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-happy.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument(createHeadersClientCredentialWithoutRoles());
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains("System har ikke tilgang til tema ressursen tilhører");
+		EntityExchangeResult<String> responseEntity = callHentDokument(createHeadersClientCredentialWithoutRoles());
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains("System har ikke tilgang til tema ressursen tilhører");
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
 	}
@@ -520,9 +518,9 @@ class HentDokumentIT extends AbstractItest {
 				.willReturn(aResponse().withStatus(INTERNAL_SERVER_ERROR.value())
 						.withHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)));
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
-		assertEquals(NOT_FOUND, responseEntity.getStatusCode());
+		assertEquals(NOT_FOUND, responseEntity.getStatus());
 	}
 
 	@Test
@@ -534,9 +532,9 @@ class HentDokumentIT extends AbstractItest {
 						.withHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("psak/psak-hentBrukerForSak-emptyResponse.json")));
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
-		assertEquals(NOT_FOUND, responseEntity.getStatusCode());
+		assertEquals(NOT_FOUND, responseEntity.getStatus());
 	}
 
 	@Test
@@ -547,9 +545,9 @@ class HentDokumentIT extends AbstractItest {
 				.willReturn(aResponse().withStatus(HttpStatus.UNAUTHORIZED.value())
 						.withHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)));
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
-		assertEquals(NOT_FOUND, responseEntity.getStatusCode());
+		assertEquals(NOT_FOUND, responseEntity.getStatus());
 	}
 
 	@Test
@@ -560,10 +558,10 @@ class HentDokumentIT extends AbstractItest {
 				.willReturn(aResponse().withStatus(NOT_FOUND.value())));
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-happy.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
-		assertEquals(NOT_FOUND, responseEntity.getStatusCode());
+		assertEquals(NOT_FOUND, responseEntity.getStatus());
 	}
 
 	@Test
@@ -573,8 +571,8 @@ class HentDokumentIT extends AbstractItest {
 				.willReturn(aResponse().withStatus(INTERNAL_SERVER_ERROR.value())));
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-happy.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
-		assertEquals(INTERNAL_SERVER_ERROR, responseEntity.getStatusCode());
+		EntityExchangeResult<String> responseEntity = callHentDokument();
+		assertEquals(INTERNAL_SERVER_ERROR, responseEntity.getStatus());
 	}
 
 	@Test
@@ -582,9 +580,9 @@ class HentDokumentIT extends AbstractItest {
 		tilgangskontrollPermit();
 		stubDokarkivJournalpost(INTERNAL_SERVER_ERROR);
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
-		assertEquals(INTERNAL_SERVER_ERROR, responseEntity.getStatusCode());
+		assertEquals(INTERNAL_SERVER_ERROR, responseEntity.getStatus());
 	}
 
 	@Test
@@ -592,9 +590,9 @@ class HentDokumentIT extends AbstractItest {
 		tilgangskontrollPermit();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-dokumentvariant-notmatched.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument(ORIGINAL);
+		EntityExchangeResult<String> responseEntity = callHentDokument(ORIGINAL);
 
-		assertEquals(NOT_FOUND, responseEntity.getStatusCode());
+		assertEquals(NOT_FOUND, responseEntity.getStatus());
 	}
 
 	@Test
@@ -605,10 +603,13 @@ class HentDokumentIT extends AbstractItest {
 
 		String uri = "/rest/hentdokument/" + JOURNALPOST_ID + "/" + DOKUMENT_ID + "/" + "ugyldigVariantFormat";
 
-		ResponseEntity<String> responseEntity = this.restTemplate.exchange(RequestEntity.get(URI.create(uri)).headers(createHeaders()).build(), String.class);
+		EntityExchangeResult<String> responseEntity = restTestClient.get().uri(uri)
+				.headers(headers -> headers.addAll(createHeaders()))
+				.exchange()
+				.returnResult(String.class);
 
-		assertEquals(BAD_REQUEST, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains("Ugyldig variantFormat");
+		assertEquals(BAD_REQUEST, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains("Ugyldig variantFormat");
 	}
 
 	@Test
@@ -616,9 +617,9 @@ class HentDokumentIT extends AbstractItest {
 		tilgangskontrollPermit();
 		stubDokarkivJournalpost(NOT_FOUND);
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
-		assertEquals(NOT_FOUND, responseEntity.getStatusCode());
+		assertEquals(NOT_FOUND, responseEntity.getStatus());
 	}
 
 	@Test
@@ -626,9 +627,9 @@ class HentDokumentIT extends AbstractItest {
 		tilgangskontrollPermit();
 		stubDokarkivJournalpost(BAD_REQUEST);
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
-		assertEquals(INTERNAL_SERVER_ERROR, responseEntity.getStatusCode());
+		assertEquals(INTERNAL_SERVER_ERROR, responseEntity.getStatus());
 	}
 
 	@Test
@@ -640,7 +641,7 @@ class HentDokumentIT extends AbstractItest {
 
 		ListAppender<ILoggingEvent> listAppender = initialiseLogAppender();
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		assertOkArkivResponse(responseEntity);
 		verify(getRequestedFor(urlEqualTo("/dokarkiv/hentdokument/" + DOKUMENT_ID + "/" + VARIANTFORMAT)));
@@ -676,11 +677,11 @@ class HentDokumentIT extends AbstractItest {
 		stubPdl();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-tema-bid.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains(PEP3_DENY_REASON);
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains(PEP3_DENY_REASON);
 	}
 
 	@Test
@@ -690,11 +691,11 @@ class HentDokumentIT extends AbstractItest {
 		stubPdl();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-tema-bid-utgaar.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains(PEP4_DENY_REASON);
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains(PEP4_DENY_REASON);
 	}
 
 	@Test
@@ -704,11 +705,11 @@ class HentDokumentIT extends AbstractItest {
 		stubPdl();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-tema-bid-journalpost-skjerming.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains(PEP4_DENY_REASON);
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains(PEP4_DENY_REASON);
 	}
 
 	@Test
@@ -718,11 +719,11 @@ class HentDokumentIT extends AbstractItest {
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-tema-bid-dokumentinfo-skjerming.json");
 		stubPdl();
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains(PEP5_DENY_REASON);
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains(PEP5_DENY_REASON);
 	}
 
 	@Test
@@ -733,11 +734,11 @@ class HentDokumentIT extends AbstractItest {
 		stubPdl();
 		stubDokarkivJournalpost("journalpost-dokumentinfo-sak-tema-bid-fildetaljer-skjerming.json");
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains(PEP6D_DENY_REASON);
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains(PEP6D_DENY_REASON);
 	}
 
 	@Test
@@ -751,10 +752,10 @@ class HentDokumentIT extends AbstractItest {
 						.withBodyFile("fpsak/happy-response.json")));
 		stubPdl();
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains(PEP7D_DENY_REASON);
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains(PEP7D_DENY_REASON);
 		verify(postRequestedFor(urlEqualTo("/pdl")));
 	}
 
@@ -769,10 +770,10 @@ class HentDokumentIT extends AbstractItest {
 						.withBodyFile("k9/happy-response.json")));
 		stubPdl();
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains(PEP7D_DENY_REASON);
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains(PEP7D_DENY_REASON);
 		verify(postRequestedFor(urlEqualTo("/pdl")));
 	}
 
@@ -787,11 +788,11 @@ class HentDokumentIT extends AbstractItest {
 						.withHeader(CONTENT_TYPE, APPLICATION_JSON_VALUE)
 						.withBodyFile("k9/happy-response.json")));
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		verify(postRequestedFor(urlEqualTo("/pdl")));
-		assertEquals(FORBIDDEN, responseEntity.getStatusCode());
-		assertThat(responseEntity.getBody()).contains(PEP7D_DENY_REASON);
+		assertEquals(FORBIDDEN, responseEntity.getStatus());
+		assertThat(responseEntity.getResponseBody()).contains(PEP7D_DENY_REASON);
 	}
 
 
@@ -807,7 +808,7 @@ class HentDokumentIT extends AbstractItest {
 		listAppender.start();
 		logger.addAppender(listAppender);
 
-		ResponseEntity<String> responseEntity = callHentDokument();
+		EntityExchangeResult<String> responseEntity = callHentDokument();
 
 		assertOkArkivResponse(responseEntity);
 		verify(getRequestedFor(urlEqualTo("/dokarkiv/hentdokument/" + DOKUMENT_ID + "/" + VARIANTFORMAT)));
@@ -845,7 +846,7 @@ class HentDokumentIT extends AbstractItest {
 
 		ListAppender<ILoggingEvent> listAppender = initialiseLogAppender();
 
-		ResponseEntity<String> responseEntity = callHentDokumentNavUserIdHeader();
+		EntityExchangeResult<String> responseEntity = callHentDokumentNavUserIdHeader();
 		assertOkArkivResponse(responseEntity);
 
 		List<String> auditLog = listAppender.list.stream().map(ILoggingEvent::getMessage).toList();
@@ -880,7 +881,7 @@ class HentDokumentIT extends AbstractItest {
 
 		ListAppender<ILoggingEvent> listAppender = initialiseLogAppender();
 
-		ResponseEntity<String> responseEntity = callHentDokument(createHeadersClientCredential());
+		EntityExchangeResult<String> responseEntity = callHentDokument(createHeadersClientCredential());
 		assertOkArkivResponse(responseEntity);
 
 		List<String> auditLog = listAppender.list.stream().map(ILoggingEvent::getMessage).toList();
@@ -942,71 +943,73 @@ class HentDokumentIT extends AbstractItest {
 		return listAppender;
 	}
 
-	private void assertOkArkivResponse(ResponseEntity<String> responseEntity) {
-		assertEquals(DOKUMENT_ID + "_" + VARIANTFORMAT + ".pdf", responseEntity.getHeaders().getContentDisposition().getFilename());
+	private void assertOkArkivResponse(EntityExchangeResult<String> responseEntity) {
+		assertEquals(DOKUMENT_ID + "_" + VARIANTFORMAT + ".pdf", responseEntity.getResponseHeaders().getContentDisposition().getFilename());
 	}
 
-	private void assertOkSladdetResponse(ResponseEntity<String> responseEntity) {
-		assertEquals(DOKUMENT_ID + "_" + SLADDET_VARIANTFORMAT + ".pdf", responseEntity.getHeaders().getContentDisposition().getFilename());
+	private void assertOkSladdetResponse(EntityExchangeResult<String> responseEntity) {
+		assertEquals(DOKUMENT_ID + "_" + SLADDET_VARIANTFORMAT + ".pdf", responseEntity.getResponseHeaders().getContentDisposition().getFilename());
 		assertOkResponse(responseEntity);
 	}
 
-	private void assertOkOriginalResponse(ResponseEntity<String> responseEntity) {
-		assertEquals(DOKUMENT_ID + "_" + ORIGINAL_VARIANTFORMAT + ".pdf", responseEntity.getHeaders().getContentDisposition().getFilename());
+	private void assertOkOriginalResponse(EntityExchangeResult<String> responseEntity) {
+		assertEquals(DOKUMENT_ID + "_" + ORIGINAL_VARIANTFORMAT + ".pdf", responseEntity.getResponseHeaders().getContentDisposition().getFilename());
 		assertOkResponse(responseEntity);
 	}
 
-	private void assertOkResponse(ResponseEntity<String> responseEntity) {
-		assertEquals(OK, responseEntity.getStatusCode());
-		assertEquals(APPLICATION_PDF, responseEntity.getHeaders().getContentType());
-		assertEquals("inline", responseEntity.getHeaders().getContentDisposition().getType());
-		assertEquals(new String(TEST_FILE_BYTES), responseEntity.getBody());
+	private void assertOkResponse(EntityExchangeResult<String> responseEntity) {
+		assertEquals(OK, responseEntity.getStatus());
+		assertEquals(APPLICATION_PDF, responseEntity.getResponseHeaders().getContentType());
+		assertEquals("inline", responseEntity.getResponseHeaders().getContentDisposition().getType());
+		assertEquals(new String(TEST_FILE_BYTES), responseEntity.getResponseBody());
 	}
 
-	private void assertOkXmlOriginalResponse(ResponseEntity<String> responseEntity) {
-		assertEquals(OK, responseEntity.getStatusCode());
-		assertEquals(TEXT_XML, responseEntity.getHeaders().getContentType());
-		assertEquals("inline", responseEntity.getHeaders().getContentDisposition().getType());
-		assertEquals(new String(TEST_FILE_BYTES), responseEntity.getBody());
-		assertEquals(DOKUMENT_ID + "_" + ORIGINAL + ".xml", responseEntity.getHeaders().getContentDisposition().getFilename());
+	private void assertOkXmlOriginalResponse(EntityExchangeResult<String> responseEntity) {
+		assertEquals(OK, responseEntity.getStatus());
+		assertEquals(TEXT_XML, responseEntity.getResponseHeaders().getContentType());
+		assertEquals("inline", responseEntity.getResponseHeaders().getContentDisposition().getType());
+		assertEquals(new String(TEST_FILE_BYTES), responseEntity.getResponseBody());
+		assertEquals(DOKUMENT_ID + "_" + ORIGINAL + ".xml", responseEntity.getResponseHeaders().getContentDisposition().getFilename());
 	}
 
-	private void assertOkJsonResponse(ResponseEntity<String> responseEntity) {
-		assertEquals(OK, responseEntity.getStatusCode());
-		assertEquals(APPLICATION_JSON, responseEntity.getHeaders().getContentType());
-		assertEquals("inline", responseEntity.getHeaders().getContentDisposition().getType());
-		assertEquals(new String(TEST_FILE_BYTES), responseEntity.getBody());
-		assertEquals(DOKUMENT_ID + "_" + ORIGINAL + ".json", responseEntity.getHeaders().getContentDisposition().getFilename());
+	private void assertOkJsonResponse(EntityExchangeResult<String> responseEntity) {
+		assertEquals(OK, responseEntity.getStatus());
+		assertEquals(APPLICATION_JSON, responseEntity.getResponseHeaders().getContentType());
+		assertEquals("inline", responseEntity.getResponseHeaders().getContentDisposition().getType());
+		assertEquals(new String(TEST_FILE_BYTES), responseEntity.getResponseBody());
+		assertEquals(DOKUMENT_ID + "_" + ORIGINAL + ".json", responseEntity.getResponseHeaders().getContentDisposition().getFilename());
 	}
 
-	private ResponseEntity<String> callHentDokument() {
+	private EntityExchangeResult<String> callHentDokument() {
 		return callHentDokument(createHeaders());
 	}
 
-	private ResponseEntity<String> callHentDokumentNavUserIdHeader() {
+	private EntityExchangeResult<String> callHentDokumentNavUserIdHeader() {
 		return callHentDokument(createHeadersNavUserId());
 	}
 
-	private ResponseEntity<String> callHentDokumentNavUserIdHeaderWithoutRoles() {
+	private EntityExchangeResult<String> callHentDokumentNavUserIdHeaderWithoutRoles() {
 		return callHentDokument(createHeadersNavUserIdWithoutRoles());
 	}
 
-	private ResponseEntity<String> callHentDokument(HttpHeaders headers) {
+	private EntityExchangeResult<String> callHentDokument(HttpHeaders headers) {
 		return callHentDokument(headers, VARIANTFORMAT);
 	}
 
-	private ResponseEntity<String> callHentDokumentSladdetVariant() {
+	private EntityExchangeResult<String> callHentDokumentSladdetVariant() {
 		return callHentDokument(SLADDET_VARIANTFORMAT);
 	}
 
-	private ResponseEntity<String> callHentDokument(VariantFormatCode variantFormat) {
+	private EntityExchangeResult<String> callHentDokument(VariantFormatCode variantFormat) {
 		return callHentDokument(createHeaders(), variantFormat);
 	}
 
-	private ResponseEntity<String> callHentDokument(HttpHeaders headers, VariantFormatCode variantFormatCode) {
+	private EntityExchangeResult<String> callHentDokument(HttpHeaders headers, VariantFormatCode variantFormatCode) {
 		String variantFormatSegment = variantFormatCode == null ? "" : "/" + variantFormatCode;
-		String uri = "/rest/hentdokument/" + JOURNALPOST_ID + "/" + DOKUMENT_ID + variantFormatSegment;
-		RequestEntity<Void> requestEntity = RequestEntity.get(URI.create(uri)).headers(headers).build();
-		return this.restTemplate.exchange(requestEntity, String.class);
+		return restTestClient.get()
+				.uri("/rest/hentdokument/" + JOURNALPOST_ID + "/" + DOKUMENT_ID + variantFormatSegment)
+				.headers(httpHeaders -> httpHeaders.addAll(headers))
+				.exchange()
+				.returnResult(String.class);
 	}
 }
