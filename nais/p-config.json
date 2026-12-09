@@ -655,6 +655,11 @@
       "cluster": "prod-gcp"
     },
     {
+      "app": "dp-saksbehandling",
+      "namespace": "teamdagpenger",
+      "cluster": "prod-gcp"
+    },
+    {
       "app": "dp-soknad-orkestrator",
       "namespace": "teamdagpenger",
       "cluster": "prod-gcp"
