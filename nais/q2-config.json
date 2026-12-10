@@ -816,6 +816,14 @@
       "cluster": "dev-gcp"
     },
     {
+      "app": "tilbakekreving-tvangsgrunnlag",
+      "namespace": "tilbake",
+      "cluster": "dev-gcp",
+      "roles": [
+        "tvangsgrunnlag"
+      ]
+    },
+    {
       "app": "institusjon-opphold-dataminimering-jobb-q2",
       "namespace": "team-rocket",
       "cluster": "dev-gcp"
