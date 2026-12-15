@@ -2,7 +2,6 @@ package no.nav.saf.tvangsgrunnlag;
 
 
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.saf.anticorruptionlayer.joark.safintern.DokarkivConsumer;
 import no.nav.saf.anticorruptionlayer.joark.safintern.journalpost.ArkivJournalpost;
@@ -24,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Set;
+import java.util.UUID;
 
 import static no.nav.saf.tilgangskontroll.SafSecurityContext.ISSUER_AZUREV2;
 import static no.nav.saf.util.LogSanitizer.removeUnsafeChars;
@@ -66,15 +66,14 @@ public class TvangsgrunnlagDokumentController {
 			tokenValidationContextHolder.getTokenValidationContext()
 		);
 		addMdcData(safRequestContext);
+		mdcSporingDokument(journalpostId, dokumentInfoId);
 		log.info("hentTvangsgrunnlag har mottatt kall. journalpostId={}, dokumentInfoId={}", journalpostId, dokumentInfoId);
 		try {
-			mdcSporing(journalpostId, dokumentInfoId);
-			// TODO: sjekk tilleggsopplysninger for journalpost i DB
 			ArkivJournalpost journalpost = dokarkivConsumer.journalpostById(journalpostId, Set.of("tilleggsopplysninger"));
 			if (!journalpost.tilleggsopplysninger().containsKey(TVANGSGRUNNLAG_KEY)) {
 				throw new IkkeGodkjentForUtleveringTvangsgrunnlagException("Journalpost har ikke tilleggsopplysning med KEY=" + TVANGSGRUNNLAG_KEY);
 			}
-			HentDokument response = hentDokumentDomainCoordinator.hentDokument(journalpostId, dokumentInfoId, null, safRequestContext);
+			HentDokument response = hentDokumentDomainCoordinator.hentDokumentTvangsgrunnlag(journalpostId, dokumentInfoId, null, safRequestContext);
 			String valgtVariantFormat = response.getVariantFormat();
 
 			log.info("hentTvangsgrunnlag hentet dokument. journalpostId={}, dokumentInfoId={}, variantFormat={}", journalpostId, dokumentInfoId, valgtVariantFormat);
@@ -107,7 +106,7 @@ public class TvangsgrunnlagDokumentController {
 		}
 	}
 
-	private void mdcSporing(String journalpostId, String dokumentInfoId) {
+	private void mdcSporingDokument(String journalpostId, String dokumentInfoId) {
 		MDC.put(JOURNALPOST_ID, journalpostId);
 		MDC.put(DOKUMENT_INFO_ID, dokumentInfoId);
 	}
