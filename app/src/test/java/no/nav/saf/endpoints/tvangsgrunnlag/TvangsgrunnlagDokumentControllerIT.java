@@ -1,8 +1,13 @@
 package no.nav.saf.endpoints.tvangsgrunnlag;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import no.nav.saf.endpoints.AbstractItest;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
 import java.util.List;
@@ -36,8 +41,13 @@ class TvangsgrunnlagDokumentControllerIT extends AbstractItest {
 	private static final String DOKUMENT_PATH = "/dokarkiv/hentdokument/" + DOKUMENT_ID + "/ARKIV";
 	private static final byte[] DOKUMENT = "TestThis".getBytes(UTF_8);
 
+	private final Logger auditLogger = (Logger) LoggerFactory.getLogger("hentdokument_sporbarhetslogg");
+	private final ListAppender<ILoggingEvent> auditAppender = new ListAppender<>();
+
 	@BeforeEach
 	void setup() {
+		auditAppender.start();
+		auditLogger.addAppender(auditAppender);
 		setupHappyPathAzureToken();
 		tilgangskontrollPermit();
 		stubPdl();
@@ -50,6 +60,12 @@ class TvangsgrunnlagDokumentControllerIT extends AbstractItest {
 			.willReturn(aResponse()
 				.withHeader(CONTENT_TYPE, APPLICATION_PDF_VALUE)
 				.withBody(DOKUMENT)));
+	}
+
+	@AfterEach
+	void tearDownAuditAppender() {
+		auditLogger.detachAppender(auditAppender);
+		auditAppender.stop();
 	}
 
 	@Test
@@ -66,6 +82,24 @@ class TvangsgrunnlagDokumentControllerIT extends AbstractItest {
 		verify(1, getRequestedFor(urlPathEqualTo(JOURNALPOST_PATH))
 			.withQueryParam("fields", equalTo("tilleggsopplysninger")));
 		verify(1, getRequestedFor(urlPathEqualTo(DOKUMENT_PATH)));
+
+		assertThat(auditAppender.list).hasSize(1);
+		assertThat(auditAppender.list.getFirst().getFormattedMessage())
+			.startsWith("CEF:0|joark|saf_hentdokument|1.0|audit:access|Tvangsgrunnlag utlevert dokument som gjelder bruker|INFO|")
+			.contains(
+				"duid=11111111111",
+				"suid=dev-itest:isa:gosys",
+				"shost=dev-itest:isa:gosys",
+				"act=hentdokument_tvangsgrunnlag",
+				"flexString1=" + JOURNALPOST_ID,
+				"flexString1Label=journalpostId",
+				"flexString2=" + DOKUMENT_ID,
+				"flexString2Label=dokumentInfoId",
+				"cs3=ARKIV",
+				"cs3Label=variantformat",
+				"cs6=HJE",
+				"cs6Label=tema"
+			);
 	}
 
 	@Test
@@ -79,6 +113,7 @@ class TvangsgrunnlagDokumentControllerIT extends AbstractItest {
 			.withQueryParam("fields", equalTo("tilleggsopplysninger")));
 		verify(0, getRequestedFor(urlPathEqualTo(DOKUMENTINFO_PATH)));
 		verify(0, getRequestedFor(urlPathEqualTo(DOKUMENT_PATH)));
+		assertThat(auditAppender.list).isEmpty();
 	}
 
 	private void stubTilleggsopplysninger(Map<String, String> tilleggsopplysninger) {
