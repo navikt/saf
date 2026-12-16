@@ -22,7 +22,7 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 @Slf4j
 public class SafSecurityContext {
 
-	private static final String ISSUER_AZUREV2 = "azurev2";
+	public static final String ISSUER_AZUREV2 = "azurev2";
 	// Azure claims. https://docs.microsoft.com/en-us/azure/active-directory/develop/access-tokens#payload-claims
 	static final String AZURE_CLAIM_AZP = "azp";
 	static final String AZURE_CLAIM_OID = "oid";
