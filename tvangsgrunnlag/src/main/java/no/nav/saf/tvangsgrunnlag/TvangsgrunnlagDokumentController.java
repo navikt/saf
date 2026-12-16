@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Set;
-import java.util.UUID;
 
 import static no.nav.saf.tilgangskontroll.SafSecurityContext.ISSUER_AZUREV2;
 import static no.nav.saf.util.LogSanitizer.removeUnsafeChars;
@@ -39,7 +38,7 @@ import static org.apache.commons.lang3.StringUtils.isNumeric;
 @RequestMapping("rest/")
 public class TvangsgrunnlagDokumentController {
 	public static final String TVANGSGRUNNLAG_ROLE_CLAIM = "tvangsgrunnlag";
-	private static final String TVANGSGRUNNLAG_KEY = "tvangsgrunnlag_kravid";
+	public static final String TVANGSGRUNNLAG_KEY = "tvangsgrunnlagKravid";
 
 	private final HentDokumentDomainCoordinator hentDokumentDomainCoordinator;
 	private final TokenValidationContextHolder tokenValidationContextHolder;

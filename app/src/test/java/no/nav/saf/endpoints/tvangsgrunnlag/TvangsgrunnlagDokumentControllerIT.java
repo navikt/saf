@@ -23,6 +23,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.verify;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static no.nav.saf.hentdokument.HentDokumentAntiCorruptionLayer.HENTDOKUMENT_TILGANG_FIELDS;
+import static no.nav.saf.tvangsgrunnlag.TvangsgrunnlagDokumentController.TVANGSGRUNNLAG_KEY;
 import static no.nav.saf.tvangsgrunnlag.TvangsgrunnlagDokumentController.TVANGSGRUNNLAG_ROLE_CLAIM;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.HttpHeaders.CONTENT_TYPE;
@@ -70,7 +71,7 @@ class TvangsgrunnlagDokumentControllerIT extends AbstractItest {
 
 	@Test
 	void shouldReturnDokumentWhenRequiredTilleggsopplysningIsPresent() {
-		stubTilleggsopplysninger(Map.of("tvangsgrunnlag_kravid", "krav-123"));
+		stubTilleggsopplysninger(Map.of(TVANGSGRUNNLAG_KEY, "krav-123"));
 
 		EntityExchangeResult<byte[]> response = callHentTvangsgrunnlag();
 
