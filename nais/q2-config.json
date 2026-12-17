@@ -820,7 +820,8 @@
       "namespace": "tilbake",
       "cluster": "dev-gcp",
       "roles": [
-        "tvangsgrunnlag"
+        "tvangsgrunnlag",
+        "tema_alle"
       ]
     },
     {

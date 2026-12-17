@@ -131,7 +131,7 @@ class TvangsgrunnlagDokumentControllerIT extends AbstractItest {
 			"oid", subject,
 			"sub", subject,
 			"azp_name", "dev-itest:isa:gosys",
-			"roles", List.of(TVANGSGRUNNLAG_ROLE_CLAIM, "dokument_tema_hje")
+			"roles", List.of(TVANGSGRUNNLAG_ROLE_CLAIM, "tema_alle")
 		));
 		return restTestClient.get()
 			.uri("/rest/henttvangsgrunnlag/" + JOURNALPOST_ID + "/" + DOKUMENT_ID)
