@@ -95,12 +95,15 @@ public class HentDokumentDomainCoordinator {
 		HentDokumentTilgang hentDokumentTilgang = hentDokumentTilgangService.hentDokumentTilgang(journalpostId, dokumentInfoId, VariantFormatCode.fromString(variantFormat));
 		VariantFormatCode valgtVariantFormat = hentDokumentTilgang.variantFormat();
 
-		doTilgangskontroll(hentDokumentTilgang, safRequestContext);
 
 		if (erTvangsgrunnlag) {
+			doTilgangskontroll(hentDokumentTilgang, safRequestContext, false);
 			hentDokumentSporbarhetslogger.logPermitTvangsgrunnlag(journalpostId, dokumentInfoId, valgtVariantFormat.name(), hentDokumentTilgang, safRequestContext);
-		} else if (safRequestContext.isUserIdNavAnsatt()) {
-			hentDokumentSporbarhetslogger.logPermit(journalpostId, dokumentInfoId, valgtVariantFormat.name(), hentDokumentTilgang, safRequestContext);
+		} else {
+			doTilgangskontroll(hentDokumentTilgang, safRequestContext, true);
+			if (safRequestContext.isUserIdNavAnsatt()) {
+				hentDokumentSporbarhetslogger.logPermit(journalpostId, dokumentInfoId, valgtVariantFormat.name(), hentDokumentTilgang, safRequestContext);
+			}
 		}
 		Tema tema = getTema(hentDokumentTilgang);
 		if (DISCONTINUED_TEMA.contains(tema)) {
@@ -109,7 +112,7 @@ public class HentDokumentDomainCoordinator {
 		return hentDokumentAntiCorruptionLayer.hentDokument(dokumentInfoId, valgtVariantFormat);
 	}
 
-	private void doTilgangskontroll(HentDokumentTilgang hentDokumentTilgang, SafRequestContext safRequestContext) {
+	private void doTilgangskontroll(HentDokumentTilgang hentDokumentTilgang, SafRequestContext safRequestContext, boolean sjekkTematilgang) {
 		TilgangSak tilgangSak = hentDokumentTilgang.tilgangSak();
 		TilgangJournalpost tilgangJournalpost = hentDokumentTilgang.tilgangJournalpost();
 		PepAnswer pep1gResponse = pep1g.hasAccessWithAnswer(hentDokumentTilgang.tilgangBruker(), safRequestContext);
@@ -118,7 +121,7 @@ public class HentDokumentDomainCoordinator {
 		}
 
 		PepAnswer pep2Response = pep2.hasAccessWithAnswer(tilgangSak, safRequestContext);
-		if (pep2Response.isDeny()) {
+		if (sjekkTematilgang && pep2Response.isDeny()) {
 			throw new HentdokumentTilgangskontrollException(createPep2DenyReason(safRequestContext), pep2Response);
 		}
 
@@ -127,7 +130,7 @@ public class HentDokumentDomainCoordinator {
 			throw new HentdokumentTilgangskontrollException(createPep3DenyReason(safRequestContext), pep3Response);
 		}
 
-		if (tilgangJournalpost.getJournalstatus() != Journalstatus.MOTTATT) {
+		if (tilgangJournalpost.getJournalstatus() != Journalstatus.MOTTATT && sjekkTematilgang) {
 			PepAnswer pep2dResponse = pep2d.hasAccessWithAnswer(tilgangSak, safRequestContext);
 			if (pep2dResponse.isDeny()) {
 				throw new HentdokumentTilgangskontrollException(createPep2dDenyReason(safRequestContext, tilgangSak), pep2dResponse);
