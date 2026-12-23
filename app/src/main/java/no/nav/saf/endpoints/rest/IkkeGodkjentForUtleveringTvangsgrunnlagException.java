@@ -1,4 +1,4 @@
-package no.nav.saf.tvangsgrunnlag;
+package no.nav.saf.endpoints.rest;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;

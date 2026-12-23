@@ -1,4 +1,4 @@
-package no.nav.saf.tvangsgrunnlag;
+package no.nav.saf.endpoints.rest;
 
 
 import io.swagger.v3.oas.annotations.Parameter;

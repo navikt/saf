@@ -23,7 +23,6 @@
 		<module>journalpost</module>
 		<module>tilknyttedejournalposter</module>
 		<module>sak</module>
-		<module>tvangsgrunnlag</module>
 	</modules>
 
 	<properties>
@@ -81,11 +80,6 @@
 			<dependency>
 				<groupId>no.nav.saf</groupId>
 				<artifactId>sak</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>no.nav.saf</groupId>
-				<artifactId>tvangsgrunnlag</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 

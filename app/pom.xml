@@ -32,10 +32,6 @@
 			<groupId>no.nav.saf</groupId>
 			<artifactId>sak</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>no.nav.saf</groupId>
-			<artifactId>tvangsgrunnlag</artifactId>
-		</dependency>
 
 		<dependency>
 			<groupId>no.nav.safselvbetjening</groupId>
